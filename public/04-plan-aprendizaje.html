@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaAI — Mi Plan de Aprendizaje</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --teal: #0ECFB1;
+      --amber: #F5A623;
+      --ice: #B5D4F4;
+      --success: #1D9E75;
+      --error: #E24B4A;
+      --slate: #334155;
+      --white: #FFFFFF;
+      --paper: #F4F7FF;
+      --border: rgba(11,31,58,.09);
+      --muted: rgba(11,31,58,.42);
+      --sidebar-w: 72px;
+      --sidebar-expanded: 240px;
+      --trans: all .22s cubic-bezier(.4,0,.2,1);
+      --radius: 16px;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:'Lexend',sans-serif;
+      background:var(--paper);
+      color:var(--navy);
+      min-height:100vh;
+      display:flex;
+      overflow-x:hidden;
+    }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar {
+      width:var(--sidebar-w);
+      min-height:100vh;
+      background:var(--navy);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:1.5rem 0 1.25rem;
+      position:fixed;
+      left:0; top:0;
+      z-index:200;
+      transition:width .28s cubic-bezier(.4,0,.2,1);
+      overflow:hidden;
+    }
+    .sidebar:hover {
+      width:var(--sidebar-expanded);
+      align-items:flex-start;
+      padding:1.5rem 1rem 1.25rem;
+    }
+
+    /* LOGO */
+    .sidebar-logo {
+      display:flex; align-items:center; gap:.7rem;
+      margin-bottom:2.5rem; padding:0 .25rem;
+      white-space:nowrap; width:100%; justify-content:center;
+      cursor:default; user-select:none;
+    }
+    .sidebar:hover .sidebar-logo { justify-content:flex-start; padding:0 .5rem; }
+    .logo-svg .l-node { transition:fill .25s ease; }
+    .logo-svg .l-line { transition:stroke .25s ease; }
+    .logo-svg:hover .l-node:nth-child(3) { fill:var(--teal); }
+    .logo-svg:hover .l-node:nth-child(4) { fill:var(--amber); }
+    .logo-svg:hover .l-node:nth-child(5) { fill:var(--ice); }
+    .logo-svg:hover .l-node:nth-child(6) { fill:var(--teal); }
+    .logo-svg:hover .l-node:nth-child(7) { fill:var(--amber); }
+    .logo-svg:hover .l-line { stroke:var(--teal); }
+    .logo-name {
+      font-size:1.2rem; font-weight:700; color:#fff;
+      letter-spacing:-.02em; opacity:0;
+      transition:opacity .2s .05s; white-space:nowrap;
+    }
+    .sidebar:hover .logo-name { opacity:1; }
+
+    /* NAV */
+    .nav-section { width:100%; margin-bottom:1.5rem; }
+    .nav-label {
+      font-size:.65rem; font-weight:700; color:rgba(255,255,255,.28);
+      text-transform:uppercase; letter-spacing:.09em;
+      margin-bottom:.5rem; padding:0 .75rem; white-space:nowrap;
+      opacity:0; height:0; overflow:hidden;
+      transition:opacity .18s, height .18s;
+    }
+    .sidebar:hover .nav-label { opacity:1; height:1.4rem; }
+    .nav-link {
+      display:flex; align-items:center; gap:.8rem;
+      padding:.72rem; border-radius:12px;
+      color:rgba(255,255,255,.5); font-size:.875rem; font-weight:500;
+      text-decoration:none; margin-bottom:.15rem;
+      transition:var(--trans); cursor:pointer;
+      white-space:nowrap; width:100%; justify-content:center;
+    }
+    .sidebar:hover .nav-link { justify-content:flex-start; }
+    .nav-link:hover { color:#fff; background:rgba(255,255,255,.08); }
+    .nav-link.active { color:var(--navy); background:var(--teal); }
+    .nav-icon { font-size:1.15rem; flex-shrink:0; width:22px; text-align:center; }
+    .nav-text { opacity:0; transition:opacity .18s .04s; overflow:hidden; }
+    .sidebar:hover .nav-text { opacity:1; }
+
+    /* SIDEBAR FOOTER */
+    .sidebar-footer {
+      margin-top:auto; width:100%; padding-top:1.2rem;
+      border-top:1px solid rgba(255,255,255,.07);
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .sidebar:hover .sidebar-footer { align-items:flex-start; }
+    .user-chip {
+      display:flex; align-items:center; gap:.75rem;
+      padding:.5rem; border-radius:12px; width:100%;
+      transition:var(--trans);
+    }
+    .user-chip:hover { background:rgba(255,255,255,.06); }
+    .user-avatar {
+      width:36px; height:36px; border-radius:10px;
+      background:linear-gradient(135deg,var(--teal),#0bb59c);
+      display:grid; place-items:center;
+      font-size:.9rem; font-weight:700; color:var(--navy); flex-shrink:0;
+    }
+    .user-info { overflow:hidden; opacity:0; transition:opacity .18s; white-space:nowrap; }
+    .sidebar:hover .user-info { opacity:1; }
+    .user-name { color:#fff; font-size:.85rem; font-weight:600; }
+    .user-level { color:rgba(255,255,255,.38); font-size:.72rem; margin-top:.1rem; }
+    .btn-logout {
+      display:flex; align-items:center; gap:.6rem;
+      background:none; border:none; color:rgba(255,255,255,.3);
+      cursor:pointer; font-size:.8rem; font-family:'Lexend',sans-serif;
+      padding:.55rem .5rem; border-radius:10px; transition:var(--trans);
+      width:100%; margin-top:.4rem; white-space:nowrap; justify-content:center;
+    }
+    .sidebar:hover .btn-logout { justify-content:flex-start; }
+    .btn-logout:hover { color:rgba(255,255,255,.65); background:rgba(255,255,255,.05); }
+    .btn-logout-text { opacity:0; transition:opacity .18s; }
+    .sidebar:hover .btn-logout-text { opacity:1; }
+
+    /* ══ MAIN ══ */
+    .main {
+      margin-left:var(--sidebar-w);
+      flex:1; padding:2rem;
+      min-width:0;
+      transition:margin-left .28s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:1.75rem; gap:1rem;
+    }
+    .topbar-left h1 {
+      font-size:1.6rem; font-weight:700; color:var(--navy);
+      letter-spacing:-.025em; line-height:1.2;
+    }
+    .topbar-left h1 em { font-style:normal; color:var(--teal); }
+    .topbar-left p { font-size:.82rem; color:var(--muted); margin-top:.25rem; font-weight:400; }
+    .topbar-right { display:flex; align-items:center; gap:.75rem; }
+    .topbar-avatar {
+      width:40px; height:40px; border-radius:12px;
+      background:linear-gradient(135deg,var(--teal),#0bb59c);
+      display:grid; place-items:center;
+      font-size:.9rem; font-weight:700; color:var(--navy);
+      cursor:pointer; transition:var(--trans); border:2px solid transparent;
+    }
+    .topbar-avatar:hover { border-color:var(--teal); transform:scale(1.05); }
+
+    /* ACTION BUTTONS */
+    .btn {
+      display:inline-flex; align-items:center; gap:.45rem;
+      padding:.6rem 1.2rem; border-radius:10px;
+      font-family:'Lexend'; font-size:.82rem; font-weight:600;
+      cursor:pointer; transition:var(--trans); border:none;
+    }
+    .btn-ghost {
+      background:var(--white); border:1.5px solid var(--border); color:var(--muted);
+    }
+    .btn-ghost:hover { border-color:var(--slate); color:var(--navy); }
+    .btn-primary { background:var(--navy); color:#fff; }
+    .btn-primary:hover { background:#122d54; transform:translateY(-1px); box-shadow:0 6px 18px rgba(11,31,58,.18); }
+    .btn-save {
+      background:linear-gradient(180deg,var(--teal) 0%,#0bb59c 100%);
+      color:var(--navy); box-shadow:0 3px 0 #088e7b;
+    }
+    .btn-save:hover { transform:translateY(-1px); box-shadow:0 4px 0 #088e7b,0 10px 20px rgba(14,207,177,.3); }
+    .btn-save:active { transform:translateY(1px); box-shadow:0 2px 0 #088e7b; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; transform:none!important; box-shadow:none!important; }
+
+    /* ALERT */
+    .alert {
+      display:none; align-items:center; gap:.6rem;
+      padding:.75rem 1rem; border-radius:12px;
+      font-size:.82rem; font-weight:500; margin-bottom:1.25rem;
+    }
+    .alert.visible { display:flex; }
+    .alert.success { background:rgba(29,158,117,.09); border:1px solid rgba(29,158,117,.25); color:#0a5c44; }
+    .alert.error { background:rgba(226,75,74,.07); border:1px solid rgba(226,75,74,.2); color:#9b1c1c; }
+
+    /* ══ MAIN GRID ══ */
+    .plan-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr 300px;
+      grid-template-rows:auto auto;
+      gap:1.1rem;
+    }
+
+    /* CARDS */
+    .card {
+      background:var(--white);
+      border-radius:var(--radius);
+      padding:1.5rem;
+      border:1.5px solid var(--border);
+      box-shadow:0 2px 16px rgba(11,31,58,.04);
+      position:relative; overflow:hidden;
+    }
+    .card-head {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:1.25rem;
+    }
+    .card-title-row { display:flex; align-items:center; gap:.65rem; }
+    .card-icon {
+      width:36px; height:36px; border-radius:10px;
+      display:grid; place-items:center;
+      background:rgba(14,207,177,.1); flex-shrink:0;
+      font-size:1rem;
+    }
+    .card-title { font-size:.95rem; font-weight:700; letter-spacing:-.01em; }
+    .btn-mini {
+      font-size:.72rem; font-weight:600; color:var(--teal);
+      background:rgba(14,207,177,.08); border:none; cursor:pointer;
+      font-family:'Lexend'; padding:.25rem .65rem; border-radius:8px; transition:var(--trans);
+    }
+    .btn-mini:hover { background:rgba(14,207,177,.15); }
+
+    /* OBJETIVO CARDS */
+    .obj-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+    .obj-card {
+      padding:.9rem .75rem; border-radius:12px;
+      border:2px solid var(--border); background:var(--paper);
+      cursor:pointer; transition:var(--trans); text-align:center;
+    }
+    .obj-card.on {
+      border-color:var(--teal); background:rgba(14,207,177,.06);
+    }
+    .obj-card.locked { pointer-events:none; }
+    .obj-level {
+      font-size:1.1rem; font-weight:800; color:var(--navy);
+      letter-spacing:-.02em; line-height:1;
+    }
+    .obj-label { font-size:.68rem; color:var(--muted); margin-top:.3rem; font-weight:500; }
+    .obj-card.on .obj-level { color:var(--teal); }
+
+    /* STATUS */
+    .status-pill {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.3rem .85rem; border-radius:99px;
+      font-size:.75rem; font-weight:600;
+    }
+    .status-pill.active {
+      background:rgba(29,158,117,.1); color:var(--success);
+      border:1px solid rgba(29,158,117,.25);
+    }
+    .status-pill.paused {
+      background:rgba(245,166,35,.1); color:#b87a0c;
+      border:1px solid rgba(245,166,35,.3);
+    }
+    .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+    .field { margin-bottom:1rem; }
+    .field:last-child { margin-bottom:0; }
+    .field-label {
+      font-size:.68rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:.07em; color:var(--slate); margin-bottom:.45rem;
+    }
+    .field-view {
+      font-size:.88rem; font-weight:500; color:var(--navy);
+      padding:.5rem 0; border-bottom:1.5px solid var(--border);
+    }
+    .field select {
+      width:100%; padding:.7rem 1rem; border:1.5px solid var(--border);
+      border-radius:10px; font-family:'Lexend'; font-size:.85rem;
+      color:var(--navy); background:#fff; outline:none;
+      transition:var(--trans); display:none;
+    }
+    .field select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,207,177,.12); }
+
+    /* DAYS */
+    .days-row { display:flex; gap:.45rem; flex-wrap:wrap; }
+    .day-pill {
+      width:36px; height:36px; border-radius:50%;
+      border:1.5px solid var(--border); background:#fff;
+      font-family:'Lexend'; font-size:.72rem; font-weight:600;
+      color:var(--muted); cursor:pointer; transition:var(--trans);
+      display:grid; place-items:center;
+    }
+    .day-pill.on { background:var(--teal); color:var(--navy); border-color:var(--teal); }
+    .day-pill:hover:not(.on):not(.locked) { border-color:var(--teal); color:var(--navy); }
+    .day-pill.locked { pointer-events:none; }
+    .days-summary { font-size:.72rem; color:var(--muted); margin-top:.75rem; font-weight:500; }
+
+    /* AREAS */
+    .areas-grid { display:flex; flex-wrap:wrap; gap:.55rem; }
+    .area-chip {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.5rem .95rem; border-radius:99px;
+      border:1.5px solid var(--border); background:#fff;
+      font-size:.78rem; font-weight:500; color:var(--muted);
+      cursor:pointer; transition:var(--trans);
+    }
+    .area-chip.on {
+      background:rgba(14,207,177,.1); border-color:rgba(14,207,177,.4);
+      color:var(--navy); font-weight:600;
+    }
+    .area-chip.locked { pointer-events:none; }
+    .area-chip:hover:not(.on):not(.locked) { border-color:var(--teal); color:var(--navy); }
+    .area-icon { font-size:.9rem; }
+
+    /* FIELD ERROR */
+    .field-err {
+      font-size:.72rem; color:var(--error);
+      margin-top:.5rem; display:none; align-items:center; gap:.3rem;
+    }
+    .field-err.show { display:flex; }
+
+    /* RIGHT COLUMN */
+    .right-col {
+      grid-row:1/3; grid-column:4;
+      display:flex; flex-direction:column; gap:1.1rem;
+    }
+
+    /* ACTIVITY CARD (right) */
+    .plan-item {
+      display:flex; align-items:center; gap:.7rem;
+      padding:.6rem 0; border-bottom:1px solid var(--border);
+    }
+    .plan-item:last-child { border-bottom:none; }
+    .plan-item-icon {
+      width:30px; height:30px; border-radius:9px;
+      background:rgba(14,207,177,.08);
+      display:grid; place-items:center; font-size:.9rem; flex-shrink:0;
+    }
+    .plan-item-text strong { display:block; font-size:.82rem; font-weight:600; color:var(--navy); }
+    .plan-item-text small { font-size:.7rem; color:var(--muted); font-weight:400; }
+
+    /* TIPS CARD */
+    .tip-item {
+      display:flex; align-items:flex-start; gap:.65rem;
+      padding:.65rem 0; border-bottom:1px solid var(--border);
+    }
+    .tip-item:last-child { border-bottom:none; }
+    .tip-icon {
+      width:28px; height:28px; border-radius:8px;
+      background:rgba(245,166,35,.12);
+      display:grid; place-items:center; font-size:.8rem; flex-shrink:0; margin-top:.05rem;
+    }
+    .tip-text { font-size:.78rem; color:var(--muted); line-height:1.5; font-weight:400; }
+    .tip-text strong { color:var(--navy); font-weight:600; display:block; margin-bottom:.1rem; font-size:.8rem; }
+
+    /* BOTTOM ROW */
+    .bottom-row {
+      grid-column:1/4;
+      display:grid; grid-template-columns:1.2fr 1fr; gap:1.1rem;
+    }
+
+    /* PROGRESS BARS */
+    .progress-bars { display:flex; flex-direction:column; gap:.85rem; margin-top:.25rem; }
+    .progress-row { display:flex; align-items:center; gap:.85rem; }
+    .progress-label { font-size:.78rem; font-weight:500; color:var(--navy); min-width:100px; }
+    .progress-track { flex:1; height:7px; background:rgba(11,31,58,.07); border-radius:99px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:99px; width:0%; transition:width 1.1s cubic-bezier(.4,0,.2,1); }
+    .pf-teal { background:linear-gradient(90deg,var(--teal),#0bb59c); }
+    .pf-amber { background:linear-gradient(90deg,var(--amber),#d98b10); }
+    .pf-ice { background:linear-gradient(90deg,var(--ice),#7aaee8); }
+    .progress-pct { font-size:.72rem; font-weight:700; color:var(--slate); min-width:30px; text-align:right; }
+
+    /* SCHEDULE TABLE */
+    .schedule-grid {
+      display:grid; grid-template-columns:repeat(7,1fr); gap:.5rem; margin-top:.25rem;
+    }
+    .sched-col { display:flex; flex-direction:column; gap:.35rem; align-items:center; }
+    .sched-label { font-size:.62rem; color:var(--muted); font-weight:600; text-align:center; }
+    .sched-block {
+      width:100%; padding:.5rem .2rem; border-radius:8px;
+      background:rgba(11,31,58,.04); border:1.5px solid var(--border);
+      font-size:.6rem; color:var(--muted); text-align:center; font-weight:500;
+      min-height:38px; display:flex; align-items:center; justify-content:center;
+    }
+    .sched-block.active {
+      background:rgba(14,207,177,.1); border-color:rgba(14,207,177,.3);
+      color:#0aa890; font-weight:600;
+    }
+    .sched-block.off { opacity:.35; }
+
+    /* LAST UPDATED */
+    .last-update-row {
+      font-size:.72rem; color:var(--muted); text-align:right; margin-top:1rem;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(14px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .topbar { animation:fadeUp .4s ease both; }
+    .card:nth-child(1) { animation:fadeUp .38s .05s ease both; }
+    .card:nth-child(2) { animation:fadeUp .38s .10s ease both; }
+    .card:nth-child(3) { animation:fadeUp .38s .15s ease both; }
+    .right-col { animation:fadeUp .4s .12s ease both; }
+    .bottom-row { animation:fadeUp .4s .20s ease both; }
+
+    /* RESPONSIVE */
+    @media (max-width:1200px) {
+      .plan-grid { grid-template-columns:1fr 1fr 300px; }
+      .bottom-row { grid-column:1/3; }
+      .right-col { grid-column:3; }
+    }
+    @media (max-width:960px) {
+      .plan-grid { grid-template-columns:1fr 1fr; }
+      .right-col { grid-column:1/3; grid-row:auto; display:grid; grid-template-columns:1fr 1fr; }
+      .bottom-row { grid-column:1/3; grid-template-columns:1fr; }
+    }
+    @media (max-width:640px) {
+      .sidebar { width:0; }
+      .main { margin-left:0; padding:1.25rem; }
+      .plan-grid { grid-template-columns:1fr; }
+      .right-col { grid-column:1; display:flex; flex-direction:column; }
+      .bottom-row { grid-column:1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─────── SIDEBAR ─────── -->
+<nav class="sidebar" aria-label="Navegación principal">
+  <div class="sidebar-logo">
+    <svg class="logo-svg" width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <line class="l-line" x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-linecap="round"/>
+      <line class="l-line" x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle class="l-node" cx="10" cy="8" r="5" fill="white"/>
+      <circle class="l-node" cx="10" cy="19" r="4" fill="rgba(255,255,255,.55)"/>
+      <circle class="l-node" cx="10" cy="30" r="5" fill="white"/>
+      <circle class="l-node" cx="21" cy="30" r="4" fill="rgba(255,255,255,.55)"/>
+      <circle class="l-node" cx="32" cy="30" r="5" fill="white"/>
+    </svg>
+    <span class="logo-name">LinguaAI</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Principal</div>
+    <a href="03-dashboard.html" class="nav-link">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="04-plan-aprendizaje.html" class="nav-link active">
+      <span class="nav-icon">📋</span>
+      <span class="nav-text">Mi plan</span>
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Práctica</div>
+    <a href="05-tutoria-ia.html" class="nav-link">
+      <span class="nav-icon">💬</span>
+      <span class="nav-text">Tutoría IA</span>
+    </a>
+    <a href="06-mecanografia.html" class="nav-link">
+      <span class="nav-icon">⌨️</span>
+      <span class="nav-text">Mecanografía</span>
+    </a>
+    <a href="07-lectura-pronunciacion.html" class="nav-link">
+      <span class="nav-icon">🎙️</span>
+      <span class="nav-text">Pronunciación</span>
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Análisis</div>
+    <a href="08-progreso-estadisticas.html" class="nav-link">
+      <span class="nav-icon">📈</span>
+      <span class="nav-text">Mi progreso</span>
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar" id="sidebar-avatar">D</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-name">David</div>
+        <div class="user-level">Intermedio B1</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">
+      <span>↩</span>
+      <span class="btn-logout-text">Cerrar sesión</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ─────── MAIN ─────── -->
+<main class="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Mi plan de <em>aprendizaje</em></h1>
+      <p>Configura tu objetivo, frecuencia y áreas de práctica</p>
+    </div>
+    <div class="topbar-right" id="top-actions">
+      <button class="btn btn-ghost" id="btn-cancel" style="display:none" onclick="cancelEdit()">✕ Cancelar</button>
+      <button class="btn btn-save" id="btn-save" style="display:none" onclick="savePlan()">
+        <span id="save-text">✓ Guardar cambios</span>
+      </button>
+      <button class="btn btn-primary" id="btn-edit" onclick="enterEdit()">✏️ Editar plan</button>
+      <div class="topbar-avatar" id="topbar-avatar">D</div>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alert-box" role="alert"></div>
+
+  <!-- GRID -->
+  <div class="plan-grid">
+
+    <!-- OBJETIVO -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="card-icon">🎯</div>
+          <span class="card-title">Objetivo de nivel</span>
+        </div>
+      </div>
+      <div class="obj-grid" id="obj-grid">
+        <div class="obj-card locked" data-val="basico">
+          <div class="obj-level">A2</div>
+          <div class="obj-label">Básico</div>
+        </div>
+        <div class="obj-card locked on" data-val="intermedio">
+          <div class="obj-level">B1–B2</div>
+          <div class="obj-label">Intermedio</div>
+        </div>
+        <div class="obj-card locked" data-val="avanzado">
+          <div class="obj-level">C1–C2</div>
+          <div class="obj-label">Avanzado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DÍAS DE PRÁCTICA -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="card-icon">📅</div>
+          <span class="card-title">Días de práctica</span>
+        </div>
+      </div>
+      <div class="days-row" id="days-row">
+        <button class="day-pill locked" data-d="L">L</button>
+        <button class="day-pill on locked" data-d="M">M</button>
+        <button class="day-pill on locked" data-d="Mi">Mi</button>
+        <button class="day-pill on locked" data-d="J">J</button>
+        <button class="day-pill on locked" data-d="V">V</button>
+        <button class="day-pill locked" data-d="S">S</button>
+        <button class="day-pill on locked" data-d="D">D</button>
+      </div>
+      <div class="field-err" id="err-dias">⚠️ Selecciona al menos 1 día.</div>
+      <p class="days-summary" id="dias-summary">4 días/semana · M Mi J V D</p>
+    </div>
+
+    <!-- ESTADO -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="card-icon">🟢</div>
+          <span class="card-title">Estado del plan</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Estado actual</div>
+        <div class="field-view">
+          <span class="status-pill active" id="status-view">
+            <span class="status-dot"></span>Activo
+          </span>
+        </div>
+        <select id="sel-estado" onchange="syncStatus()">
+          <option value="activo" selected>Activo</option>
+          <option value="pausado">Pausado</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label">Última actualización</div>
+        <div class="field-view" id="last-update-view">10 de marzo, 2026</div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- Resumen del plan -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <div class="card-icon">📊</div>
+            <span class="card-title">Resumen activo</span>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="plan-item-icon">🎯</div>
+          <div class="plan-item-text">
+            <strong id="sum-objetivo">Intermedio B1–B2</strong>
+            <small>Objetivo</small>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="plan-item-icon">📅</div>
+          <div class="plan-item-text">
+            <strong id="sum-dias">4 días / semana</strong>
+            <small>Frecuencia</small>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="plan-item-icon">🔍</div>
+          <div class="plan-item-text">
+            <strong id="sum-areas">Conversación, Gramática</strong>
+            <small>Áreas de enfoque</small>
+          </div>
+        </div>
+        <div class="plan-item">
+          <div class="plan-item-icon">🟢</div>
+          <div class="plan-item-text">
+            <strong>Activo</strong>
+            <small>Estado</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <div class="card-icon">💡</div>
+            <span class="card-title">Consejos</span>
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">🔥</div>
+          <div class="tip-text">
+            <strong>Consistencia primero</strong>
+            15 min diarios superan 2 hrs esporádicas.
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">🎙️</div>
+          <div class="tip-text">
+            <strong>Practica en voz alta</strong>
+            La pronunciación mejora hasta 40% más rápido hablando.
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">🧠</div>
+          <div class="tip-text">
+            <strong>Repaso espaciado</strong>
+            Combina tutoría y vocabulario para mejor retención.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right-col -->
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+
+      <!-- ÁREAS DE ENFOQUE -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <div class="card-icon">🎨</div>
+            <span class="card-title">Áreas de enfoque</span>
+          </div>
+        </div>
+        <div class="areas-grid" id="areas-grid">
+          <div class="area-chip on locked" data-a="conversacion"><span class="area-icon">💬</span>Conversación</div>
+          <div class="area-chip on locked" data-a="gramatica"><span class="area-icon">📖</span>Gramática</div>
+          <div class="area-chip locked" data-a="vocabulario"><span class="area-icon">🔤</span>Vocabulario</div>
+          <div class="area-chip locked" data-a="pronunciacion"><span class="area-icon">🎙️</span>Pronunciación</div>
+          <div class="area-chip locked" data-a="escritura"><span class="area-icon">✍️</span>Escritura</div>
+          <div class="area-chip locked" data-a="comprension"><span class="area-icon">👂</span>Comprensión</div>
+        </div>
+        <div class="field-err" id="err-areas" style="margin-top:.75rem;">⚠️ Selecciona al menos un área.</div>
+      </div>
+
+      <!-- HORARIO VISUAL -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <div class="card-icon">🗓️</div>
+            <span class="card-title">Distribución semanal</span>
+          </div>
+        </div>
+        <div class="schedule-grid" id="schedule-grid">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+    </div><!-- /bottom-row -->
+
+  </div><!-- /plan-grid -->
+
+  <p class="last-update-row">Última actualización: <span id="last-update">10 de marzo, 2026</span></p>
+
+</main>
+
+<script>
+  let isEditing = false, isSaving = false;
+  let planData = null;
+  let allAreas = [];
+
+  function getToken() { return localStorage.getItem('linguaai_token'); }
+
+  // ── INIT ──
+  async function init() {
+    if (!getToken()) { window.location.href = '01-login-registro.html'; return; }
+    loadUser();
+    await loadPlan();
+    renderSchedule();
+    updateDaysSummary();
+    updateSummaryCard();
+  }
+
+  function loadUser() {
+    try {
+      const u = JSON.parse(localStorage.getItem('linguaai_user') || '{"nombre":"Estudiante"}');
+      const nombre = u.nombre || 'Estudiante';
+      document.getElementById('sidebar-name').textContent = nombre;
+      const ini = nombre.charAt(0).toUpperCase();
+      document.getElementById('sidebar-avatar').textContent = ini;
+      document.getElementById('topbar-avatar').textContent = ini;
+    } catch(_) {}
+  }
+
+  async function loadPlan() {
+    try {
+      // Load plan data
+      const res = await fetch('/api/plan', {
+        headers: { 'Authorization': 'Bearer ' + getToken() }
+      });
+      if (res.ok) {
+        planData = await res.json();
+        populatePlanUI(planData);
+      }
+
+      // Load areas catalog
+      const areasRes = await fetch('/api/plan/areas', {
+        headers: { 'Authorization': 'Bearer ' + getToken() }
+      });
+      if (areasRes.ok) {
+        allAreas = await areasRes.json();
+        renderAreas(allAreas, planData);
+      }
+    } catch (err) {
+      console.error('Error loading plan:', err);
+    }
+  }
+
+  function populatePlanUI(plan) {
+    // Set objective
+    if (plan.nivel_objetivo) {
+      const objMap = {
+        'Principiante': 'basico', 'Principiante-Intermedio': 'basico',
+        'Intermedio': 'intermedio', 'Avanzado': 'avanzado'
+      };
+      const targetVal = objMap[plan.nivel_objetivo] || 'intermedio';
+      document.querySelectorAll('.obj-card').forEach(c => {
+        c.classList.toggle('on', c.dataset.val === targetVal);
+      });
+    }
+
+    // Set days
+    if (plan.dias_practica && Array.isArray(plan.dias_practica)) {
+      const dayMap = { 1:'L', 2:'M', 3:'Mi', 4:'J', 5:'V', 6:'S', 0:'D' };
+      const activeDays = plan.dias_practica.map(d => dayMap[d] || d);
+      document.querySelectorAll('.day-pill').forEach(p => {
+        p.classList.toggle('on', activeDays.includes(p.dataset.d));
+      });
+    }
+
+    // Set status
+    if (plan.estado_plan) {
+      document.getElementById('sel-estado').value = plan.estado_plan;
+      syncStatus();
+    }
+
+    // Set last update
+    if (plan.fecha_modificacion) {
+      const date = new Date(plan.fecha_modificacion).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('last-update').textContent = date;
+      document.getElementById('last-update-view').textContent = date;
+    }
+  }
+
+  function renderAreas(areas, plan) {
+    const grid = document.getElementById('areas-grid');
+    const selectedIds = (plan && plan.areas_ids) ? plan.areas_ids : [];
+    const areaIcons = { conversacion: '💬', gramatica: '📖', vocabulario: '🔤', pronunciacion: '🎙️', escritura: '✍️', comprension: '👂' };
+
+    grid.innerHTML = areas.map(a => {
+      const isSelected = selectedIds.includes(a.id_area);
+      const icon = areaIcons[a.nombre_area?.toLowerCase()] || '📚';
+      return `<div class="area-chip ${isSelected ? 'on ' : ''}locked" data-a="${a.nombre_area?.toLowerCase()}" data-id="${a.id_area}">
+        <span class="area-icon">${icon}</span>${a.nombre_area}
+      </div>`;
+    }).join('');
+
+    updateSummaryCard();
+  }
+
+  // ── SCHEDULE RENDER ──
+  const dayNames = ['L','M','Mi','J','V','S','D'];
+  const daySlots = [
+    { label:'Tutoría', icon:'💬' },
+    { label:'Mecan.', icon:'⌨️' },
+    { label:'Pronun.', icon:'🎙️' },
+  ];
+
+  function getActiveDays() {
+    return [...document.querySelectorAll('.day-pill.on')].map(p => p.dataset.d);
+  }
+
+  function renderSchedule() {
+    const active = getActiveDays();
+    const grid = document.getElementById('schedule-grid');
+    grid.innerHTML = dayNames.map((d,i) => {
+      const isOn = active.includes(d);
+      const slot = isOn ? daySlots[i % daySlots.length] : null;
+      return `<div class="sched-col">
+        <span class="sched-label">${d}</span>
+        <div class="sched-block ${isOn ? 'active' : 'off'}">
+          ${isOn ? `${slot.icon}<br><span>${slot.label}</span>` : '—'}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── DAYS TOGGLE ──
+  document.getElementById('days-row').addEventListener('click', e => {
+    const pill = e.target.closest('.day-pill');
+    if (!pill || pill.classList.contains('locked')) return;
+    pill.classList.toggle('on');
+    updateDaysSummary();
+    renderSchedule();
+    updateSummaryCard();
+  });
+
+  function updateDaysSummary() {
+    const on = [...document.querySelectorAll('.day-pill.on')];
+    const n = on.length;
+    const labels = on.map(p => p.dataset.d).join(' ');
+    document.getElementById('dias-summary').textContent = `${n} día${n !== 1 ? 's' : ''}/semana · ${labels || '—'}`;
+  }
+
+  // ── AREAS TOGGLE ──
+  document.getElementById('areas-grid').addEventListener('click', e => {
+    const chip = e.target.closest('.area-chip');
+    if (!chip || chip.classList.contains('locked')) return;
+    chip.classList.toggle('on');
+    updateSummaryCard();
+  });
+
+  // ── OBJ TOGGLE ──
+  document.getElementById('obj-grid').addEventListener('click', e => {
+    const card = e.target.closest('.obj-card');
+    if (!card || card.classList.contains('locked')) return;
+    document.querySelectorAll('.obj-card').forEach(c => c.classList.remove('on'));
+    card.classList.add('on');
+    updateSummaryCard();
+  });
+
+  // ── STATUS ──
+  function syncStatus() {
+    const v = document.getElementById('sel-estado').value;
+    const pill = document.getElementById('status-view');
+    if (v === 'activo') {
+      pill.className = 'status-pill active';
+      pill.innerHTML = '<span class="status-dot"></span>Activo';
+    } else {
+      pill.className = 'status-pill paused';
+      pill.innerHTML = '<span class="status-dot"></span>Pausado';
+    }
+  }
+
+  // ── SUMMARY CARD UPDATE ──
+  function updateSummaryCard() {
+    const obj = document.querySelector('.obj-card.on');
+    if (obj) {
+      document.getElementById('sum-objetivo').textContent =
+        obj.querySelector('.obj-label').textContent + ' ' + obj.querySelector('.obj-level').textContent;
+    }
+    const daysOn = [...document.querySelectorAll('.day-pill.on')];
+    document.getElementById('sum-dias').textContent = `${daysOn.length} día${daysOn.length !== 1 ? 's' : ''} / semana`;
+    const areasOn = [...document.querySelectorAll('.area-chip.on')];
+    document.getElementById('sum-areas').textContent = areasOn.length
+      ? areasOn.map(a => a.textContent.trim()).join(', ')
+      : '—';
+  }
+
+  // ── EDIT MODE ──
+  function enterEdit() {
+    isEditing = true;
+    document.getElementById('btn-edit').style.display = 'none';
+    document.getElementById('btn-cancel').style.display = '';
+    document.getElementById('btn-save').style.display = '';
+    document.querySelectorAll('.day-pill,.area-chip,.obj-card').forEach(el => el.classList.remove('locked'));
+    document.getElementById('sel-estado').style.display = 'block';
+  }
+
+  function cancelEdit() {
+    isEditing = false;
+    document.getElementById('btn-edit').style.display = '';
+    document.getElementById('btn-cancel').style.display = 'none';
+    document.getElementById('btn-save').style.display = 'none';
+    document.querySelectorAll('.day-pill,.area-chip,.obj-card').forEach(el => el.classList.add('locked'));
+    document.getElementById('sel-estado').style.display = 'none';
+    document.getElementById('err-dias').classList.remove('show');
+    document.getElementById('err-areas').classList.remove('show');
+    hideAlert();
+  }
+
+  // ── SAVE ──
+  async function savePlan() {
+    if (isSaving) return;
+    const days = document.querySelectorAll('.day-pill.on').length;
+    const areas = document.querySelectorAll('.area-chip.on').length;
+    let valid = true;
+    document.getElementById('err-dias').classList.toggle('show', days === 0); if (!days) valid = false;
+    document.getElementById('err-areas').classList.toggle('show', areas === 0); if (!areas) valid = false;
+    if (!valid) return;
+
+    isSaving = true;
+    const btn = document.getElementById('btn-save');
+    document.getElementById('save-text').textContent = 'Guardando…';
+    btn.disabled = true;
+
+    try {
+      const dayReverseMap = { 'L':1, 'M':2, 'Mi':3, 'J':4, 'V':5, 'S':6, 'D':0 };
+      const activeDays = [...document.querySelectorAll('.day-pill.on')].map(p => dayReverseMap[p.dataset.d]);
+      const activeAreasIds = [...document.querySelectorAll('.area-chip.on')].map(a => parseInt(a.dataset.id)).filter(Boolean);
+      const objCard = document.querySelector('.obj-card.on');
+      const objVal = objCard ? objCard.dataset.val : 'intermedio';
+      const objMap = { 'basico': 'Principiante', 'intermedio': 'Intermedio', 'avanzado': 'Avanzado' };
+
+      const res = await fetch('/api/plan', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + getToken()
+        },
+        body: JSON.stringify({
+          nivel_objetivo: objMap[objVal] || 'Intermedio',
+          dias_practica: activeDays,
+          estado_plan: document.getElementById('sel-estado').value,
+          areas_ids: activeAreasIds
+        })
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Error al guardar');
+      }
+
+      const now = new Date().toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('last-update').textContent = now;
+      document.getElementById('last-update-view').textContent = now;
+      cancelEdit();
+      showAlert('✓ Plan actualizado correctamente.', 'success');
+      renderSchedule();
+      updateSummaryCard();
+    } catch (err) {
+      showAlert(err.message || 'No pudimos guardar los cambios.', 'error');
+    } finally {
+      isSaving = false;
+      document.getElementById('save-text').textContent = '✓ Guardar cambios';
+      btn.disabled = false;
+    }
+  }
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('alert-box');
+    el.className = `alert ${type} visible`;
+    el.textContent = msg;
+    if (type === 'success') setTimeout(() => el.classList.remove('visible'), 4000);
+  }
+  function hideAlert() { document.getElementById('alert-box').classList.remove('visible'); }
+
+  async function logout() {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + getToken() }
+      });
+    } catch (_) {}
+    localStorage.removeItem('linguaai_token');
+    localStorage.removeItem('linguaai_user');
+    window.location.href = '01-login-registro.html';
+  }
+
+  init();
+</script>
+</body>
+</html>

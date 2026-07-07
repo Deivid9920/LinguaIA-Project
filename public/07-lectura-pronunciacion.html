@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaAI — Pronunciación</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --teal: #0ECFB1;
+      --amber: #F5A623;
+      --ice: #B5D4F4;
+      --success: #1D9E75;
+      --error: #E24B4A;
+      --slate: #334155;
+      --white: #FFFFFF;
+      --paper: #F4F7FF;
+      --border: rgba(11, 31, 58, .08);
+      --muted: rgba(11, 31, 58, .42);
+      --sidebar-w: 72px;
+      --sidebar-exp: 240px;
+      --trans: all .22s cubic-bezier(.4, 0, .2, 1);
+      --radius: 18px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Lexend', sans-serif;
+      background: var(--paper);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1.25rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 200;
+      transition: width .28s cubic-bezier(.4, 0, .2, 1);
+      overflow: hidden
+    }
+
+    .sidebar:hover {
+      width: var(--sidebar-exp);
+      align-items: flex-start;
+      padding: 1.5rem 1rem 1.25rem
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: 2.5rem;
+      padding: 0 .25rem;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center
+    }
+
+    .sidebar:hover .sidebar-logo {
+      justify-content: flex-start;
+      padding: 0 .5rem
+    }
+
+    .logo-svg .l-node {
+      transition: fill .25s ease
+    }
+
+    .logo-svg .l-line {
+      transition: stroke .25s ease
+    }
+
+    .logo-svg:hover .l-node:nth-child(3) {
+      fill: var(--teal)
+    }
+
+    .logo-svg:hover .l-node:nth-child(4) {
+      fill: var(--amber)
+    }
+
+    .logo-svg:hover .l-node:nth-child(5) {
+      fill: var(--ice)
+    }
+
+    .logo-svg:hover .l-node:nth-child(6) {
+      fill: var(--teal)
+    }
+
+    .logo-svg:hover .l-node:nth-child(7) {
+      fill: var(--amber)
+    }
+
+    .logo-svg:hover .l-line {
+      stroke: var(--teal)
+    }
+
+    .logo-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+      opacity: 0;
+      transition: opacity .2s .05s;
+      white-space: nowrap
+    }
+
+    .sidebar:hover .logo-name {
+      opacity: 1
+    }
+
+    .nav-section {
+      width: 100%;
+      margin-bottom: 1.5rem
+    }
+
+    .nav-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .28);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .5rem;
+      padding: 0 .75rem;
+      white-space: nowrap;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity .18s, height .18s
+    }
+
+    .sidebar:hover .nav-label {
+      opacity: 1;
+      height: 1.4rem
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .72rem;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, .5);
+      font-size: .875rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: .15rem;
+      transition: var(--trans);
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center
+    }
+
+    .sidebar:hover .nav-link {
+      justify-content: flex-start
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .nav-link.active {
+      color: var(--navy);
+      background: var(--teal)
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center
+    }
+
+    .nav-text {
+      opacity: 0;
+      transition: opacity .18s .04s;
+      overflow: hidden
+    }
+
+    .sidebar:hover .nav-text {
+      opacity: 1
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      width: 100%;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .sidebar:hover .sidebar-footer {
+      align-items: flex-start
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .3);
+      cursor: pointer;
+      font-size: .8rem;
+      font-family: 'Lexend', sans-serif;
+      padding: .55rem .5rem;
+      border-radius: 10px;
+      transition: var(--trans);
+      width: 100%;
+      margin-top: .4rem;
+      white-space: nowrap;
+      justify-content: center;
+    }
+
+    .sidebar:hover .btn-logout {
+      justify-content: flex-start
+    }
+
+    .btn-logout:hover {
+      color: rgba(255, 255, 255, .65);
+      background: rgba(255, 255, 255, .05)
+    }
+
+    .btn-logout-text {
+      opacity: 0;
+      transition: opacity .18s
+    }
+
+    .sidebar:hover .btn-logout-text {
+      opacity: 1
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem;
+      border-radius: 12px;
+      width: 100%;
+      transition: var(--trans)
+    }
+
+    .user-chip:hover {
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0
+    }
+
+    .user-info {
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .18s;
+      white-space: nowrap
+    }
+
+    .sidebar:hover .user-info {
+      opacity: 1
+    }
+
+    .user-name {
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600
+    }
+
+    .user-level {
+      color: rgba(255, 255, 255, .38);
+      font-size: .72rem;
+      margin-top: .1rem
+    }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 2rem 2rem 2.5rem;
+      min-width: 0
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      gap: 1rem;
+      animation: fadeUp .35s ease both
+    }
+
+    .topbar-left h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.2
+    }
+
+    .topbar-left h1 em {
+      font-style: normal;
+      color: var(--teal)
+    }
+
+    .topbar-left p {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: .25rem;
+      font-weight: 400
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .diff-selector {
+      display: flex;
+      gap: .4rem;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: .3rem
+    }
+
+    .diff-btn {
+      padding: .35rem .85rem;
+      border-radius: 9px;
+      border: none;
+      background: none;
+      font-family: 'Lexend', sans-serif;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .diff-btn.active {
+      background: var(--navy);
+      color: #fff
+    }
+
+    .diff-btn:hover:not(.active) {
+      background: var(--paper);
+      color: var(--navy)
+    }
+
+    .topbar-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: var(--trans);
+      border: 2px solid transparent
+    }
+
+    .topbar-avatar:hover {
+      border-color: var(--teal);
+      transform: scale(1.05)
+    }
+
+    /* ── HERO PROGRESS BAR ── */
+    .hero-bar {
+      background: var(--navy);
+      border-radius: 22px;
+      padding: 1.4rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp .4s .05s ease both
+    }
+
+    .hero-bar::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 207, 177, .2) 0%, transparent 70%);
+      pointer-events: none
+    }
+
+    .hero-bar::after {
+      content: '';
+      position: absolute;
+      bottom: -70px;
+      left: 40%;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 166, 35, .1) 0%, transparent 70%);
+      pointer-events: none
+    }
+
+    .hb-info {
+      flex: 1;
+      position: relative;
+      z-index: 1
+    }
+
+    .hb-label {
+      font-size: .7rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .4);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .3rem
+    }
+
+    .hb-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em
+    }
+
+    .hb-title span {
+      color: var(--teal)
+    }
+
+    .hb-xp {
+      flex: 1.5;
+      position: relative;
+      z-index: 1
+    }
+
+    .hb-xp-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: .55rem
+    }
+
+    .hb-xp-label {
+      font-size: .7rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .4);
+      text-transform: uppercase;
+      letter-spacing: .07em
+    }
+
+    .hb-xp-val {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--teal)
+    }
+
+    .hb-xp-val small {
+      font-size: .7rem;
+      color: rgba(255, 255, 255, .35);
+      font-weight: 400
+    }
+
+    .hb-track {
+      height: 7px;
+      background: rgba(255, 255, 255, .1);
+      border-radius: 99px;
+      overflow: hidden
+    }
+
+    .hb-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #0bb59c);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 1.3s cubic-bezier(.4, 0, .2, 1);
+      box-shadow: 0 0 10px rgba(14, 207, 177, .35)
+    }
+
+    .hb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-top: .65rem;
+      padding: .25rem .8rem;
+      border-radius: 99px;
+      background: rgba(245, 166, 35, .15);
+      border: 1px solid rgba(245, 166, 35, .3);
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: .05em
+    }
+
+    .hb-stats {
+      display: flex;
+      gap: .65rem;
+      position: relative;
+      z-index: 1
+    }
+
+    .hb-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 14px;
+      padding: .8rem 1rem;
+      min-width: 72px;
+      text-align: center
+    }
+
+    .hb-stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1
+    }
+
+    .hb-stat-val.teal {
+      color: var(--teal)
+    }
+
+    .hb-stat-val.amber {
+      color: var(--amber)
+    }
+
+    .hb-stat-label {
+      font-size: .6rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .35);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-top: .28rem
+    }
+
+    /* ── MAIN GRID ── */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.1rem;
+      align-items: start
+    }
+
+    /* ── TEXT PANEL ── */
+    .text-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      animation: fadeUp .38s .1s ease both
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      transition: box-shadow .22s
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 28px rgba(11, 31, 58, .07)
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: .65rem
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0
+    }
+
+    .icon-teal {
+      background: rgba(14, 207, 177, .1)
+    }
+
+    .card-title {
+      font-size: .92rem;
+      font-weight: 700;
+      letter-spacing: -.01em
+    }
+
+    .card-sub {
+      font-size: .72rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: .1rem
+    }
+
+    .btn-sm {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .45rem .9rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: 'Lexend', sans-serif;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .btn-sm:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: rgba(14, 207, 177, .04)
+    }
+
+    /* ── READING TEXT ── */
+    .reading-text {
+      font-size: 1.05rem;
+      line-height: 2;
+      color: var(--navy);
+      font-weight: 400;
+      position: relative
+    }
+
+    .word {
+      display: inline;
+      cursor: default;
+      border-radius: 4px;
+      padding: 1px 2px;
+      transition: background .15s, color .15s;
+      position: relative
+    }
+
+    .word.complex {
+      border-bottom: 2px dashed var(--amber);
+      cursor: help
+    }
+
+    .word.playing {
+      background: rgba(14, 207, 177, .15);
+      color: #0aa890;
+      font-weight: 600
+    }
+
+    .word.wrong {
+      background: rgba(226, 75, 74, .1);
+      color: var(--error)
+    }
+
+    .word.correct {
+      background: rgba(29, 158, 117, .1);
+      color: var(--success)
+    }
+
+    /* ── VOCAB PILLS ── */
+    .vocab-row {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      flex-wrap: wrap;
+      padding: .75rem 1rem;
+      background: rgba(245, 166, 35, .05);
+      border-radius: 12px;
+      border: 1px solid rgba(245, 166, 35, .15)
+    }
+
+    .vocab-label {
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      white-space: nowrap
+    }
+
+    .vocab-pill {
+      padding: .28rem .75rem;
+      border-radius: 99px;
+      background: rgba(245, 166, 35, .1);
+      color: #c4820d;
+      font-size: .75rem;
+      font-weight: 600;
+      border: 1px solid rgba(245, 166, 35, .2);
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .vocab-pill:hover {
+      background: rgba(245, 166, 35, .18);
+      transform: translateY(-1px)
+    }
+
+    /* ── TTS CONTROLS ── */
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: 1rem 0 0;
+      border-top: 1.5px solid var(--border)
+    }
+
+    .btn-tts {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .65rem 1.25rem;
+      border-radius: 12px;
+      border: none;
+      font-family: 'Lexend', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .btn-tts-play {
+      background: rgba(14, 207, 177, .1);
+      color: #0aa890
+    }
+
+    .btn-tts-play:hover {
+      background: rgba(14, 207, 177, .2)
+    }
+
+    .btn-tts-play.active {
+      background: var(--teal);
+      color: var(--navy);
+      box-shadow: 0 4px 14px rgba(14, 207, 177, .3)
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-left: auto
+    }
+
+    .speed-label {
+      font-size: .72rem;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    .speed-pills {
+      display: flex;
+      gap: .3rem
+    }
+
+    .speed-btn {
+      padding: .3rem .65rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: 'Lexend', sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .speed-btn.active {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #fff
+    }
+
+    /* ── WAVEFORM ── */
+    .waveform-wrap {
+      height: 52px;
+      background: var(--paper);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      overflow: hidden;
+      position: relative
+    }
+
+    .wb {
+      width: 3px;
+      border-radius: 99px;
+      background: var(--teal);
+      opacity: .35;
+      transition: height .1s ease
+    }
+
+    .waveform-wrap.recording .wb {
+      opacity: .9
+    }
+
+    .waveform-idle {
+      position: absolute;
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 500;
+      pointer-events: none
+    }
+
+    /* ── RECORD PANEL ── */
+    .record-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      animation: fadeUp .38s .15s ease both
+    }
+
+    /* ── MIC CARD ── */
+    .mic-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      transition: box-shadow .22s
+    }
+
+    .mic-card:hover {
+      box-shadow: 0 8px 28px rgba(11, 31, 58, .07)
+    }
+
+    .mic-ring {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      flex-shrink: 0;
+      cursor: pointer
+    }
+
+    .mic-ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg)
+    }
+
+    .mic-ring-bg {
+      fill: none;
+      stroke: var(--paper);
+      stroke-width: 5
+    }
+
+    .mic-ring-track {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 283;
+      stroke-dashoffset: 283;
+      transition: stroke-dashoffset .5s ease
+    }
+
+    .mic-btn-inner {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy), #162d50);
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      cursor: pointer;
+      transition: var(--trans);
+      box-shadow: 0 4px 16px rgba(11, 31, 58, .25)
+    }
+
+    .mic-btn-inner:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 22px rgba(11, 31, 58, .3)
+    }
+
+    .mic-ring.recording .mic-btn-inner {
+      background: linear-gradient(135deg, var(--error), #b83030);
+      box-shadow: 0 4px 18px rgba(226, 75, 74, .4)
+    }
+
+    .mic-ring.recording {
+      animation: mic-pulse 1.8s infinite
+    }
+
+    @keyframes mic-pulse {
+
+      0%,
+      100% {
+        filter: drop-shadow(0 0 0 rgba(14, 207, 177, 0))
+      }
+
+      50% {
+        filter: drop-shadow(0 0 12px rgba(14, 207, 177, .4))
+      }
+    }
+
+    .mic-status-wrap {
+      text-align: center
+    }
+
+    .mic-status {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color .22s
+    }
+
+    .mic-status.live {
+      color: var(--error)
+    }
+
+    .mic-status.ready {
+      color: var(--success)
+    }
+
+    .rec-time {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+      display: none
+    }
+
+    .rec-time.show {
+      display: block
+    }
+
+    .action-row {
+      display: flex;
+      gap: .6rem;
+      width: 100%
+    }
+
+    .btn-action {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      padding: .65rem 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: 'Lexend', sans-serif;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--trans);
+      color: var(--muted)
+    }
+
+    .btn-action:disabled {
+      opacity: .35;
+      cursor: not-allowed
+    }
+
+    .btn-action:not(:disabled):hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: rgba(14, 207, 177, .04);
+      transform: translateY(-1px)
+    }
+
+    .btn-action.primary:not(:disabled) {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff
+    }
+
+    .btn-action.primary:not(:disabled):hover {
+      background: #162d50;
+      border-color: #162d50;
+      transform: translateY(-1px)
+    }
+
+    /* ── ANALYZING ── */
+    .analyzing {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: .85rem;
+      padding: .5rem 0
+    }
+
+    .analyzing.show {
+      display: flex
+    }
+
+    .spin {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(14, 207, 177, .15);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 1s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .analyzing p {
+      font-size: .82rem;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    .analyzing-dots::after {
+      content: '';
+      animation: dots 1.5s infinite
+    }
+
+    @keyframes dots {
+      0% {
+        content: '.'
+      }
+
+      33% {
+        content: '..'
+      }
+
+      66% {
+        content: '...'
+      }
+
+      100% {
+        content: '.'
+      }
+    }
+
+    /* ── RESULTS CARD ── */
+    .results-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      display: none;
+      animation: fadeUp .3s ease both
+    }
+
+    .results-card.show {
+      display: block
+    }
+
+    .score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem
+    }
+
+    .score-ring {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      flex-shrink: 0
+    }
+
+    .score-ring svg {
+      transform: rotate(-90deg)
+    }
+
+    .sr-bg {
+      fill: none;
+      stroke: var(--paper);
+      stroke-width: 7
+    }
+
+    .sr-fill {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      transition: stroke-dashoffset .9s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .sr-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -.02em
+    }
+
+    .score-meta {
+      flex: 1
+    }
+
+    .score-grade {
+      font-size: .65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .3rem
+    }
+
+    .score-desc {
+      font-size: .82rem;
+      line-height: 1.6;
+      color: var(--muted);
+      font-weight: 400
+    }
+
+    .results-section {
+      margin-bottom: 1rem
+    }
+
+    .rs-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .55rem
+    }
+
+    .bad-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem
+    }
+
+    .bad-word {
+      padding: .28rem .75rem;
+      border-radius: 99px;
+      background: rgba(226, 75, 74, .08);
+      color: var(--error);
+      font-size: .75rem;
+      font-weight: 700;
+      border: 1px solid rgba(226, 75, 74, .18)
+    }
+
+    .feedback-box {
+      background: var(--paper);
+      border-radius: 12px;
+      padding: .9rem 1rem;
+      font-size: .8rem;
+      line-height: 1.7;
+      color: var(--slate);
+      font-weight: 400
+    }
+
+    .btn-retry {
+      width: 100%;
+      padding: .75rem;
+      border-radius: 12px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      font-family: 'Lexend', sans-serif;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--trans);
+      margin-top: .5rem
+    }
+
+    .btn-retry:hover {
+      background: #162d50;
+      transform: translateY(-1px)
+    }
+
+    /* ── HISTORY CARD ── */
+    .history-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      animation: fadeUp .38s .2s ease both
+    }
+
+    .history-card:hover {
+      box-shadow: 0 8px 28px rgba(11, 31, 58, .07)
+    }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .hist-item:last-child {
+      border-bottom: none
+    }
+
+    .hist-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: .85rem;
+      flex-shrink: 0
+    }
+
+    .hist-meta {
+      flex: 1;
+      min-width: 0
+    }
+
+    .hist-name {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .hist-date {
+      font-size: .68rem;
+      color: var(--muted);
+      margin-top: .08rem
+    }
+
+    .hist-score {
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: -.01em
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ── TOOLTIP ── */
+    .tooltip-box {
+      position: fixed;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 8px;
+      padding: .4rem .75rem;
+      font-size: .72rem;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity .15s;
+      white-space: nowrap
+    }
+
+    .tooltip-box.show {
+      opacity: 1
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px) {
+      .content-grid {
+        grid-template-columns: 1fr
+      }
+
+      .record-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr
+      }
+
+      .record-panel .history-card {
+        grid-column: 1/-1
+      }
+    }
+
+    @media(max-width:640px) {
+      .main {
+        padding: 1.25rem
+      }
+
+      .hb-stats {
+        display: none
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr
+      }
+
+      .record-panel {
+        grid-template-columns: 1fr
+      }
+
+      .topbar {
+        flex-wrap: wrap
+      }
+
+      .diff-selector {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <svg class="logo-svg" width="32" height="32" viewBox="0 0 44 44" fill="none">
+        <line class="l-line" x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <line class="l-line" x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <circle class="l-node" cx="10" cy="8" r="5" fill="white" />
+        <circle class="l-node" cx="10" cy="19" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="10" cy="30" r="5" fill="white" />
+        <circle class="l-node" cx="21" cy="30" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="32" cy="30" r="5" fill="white" />
+      </svg>
+      <span class="logo-name">LinguaAI</span>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a href="03-dashboard.html" class="nav-link"><span class="nav-icon">🏠</span><span
+          class="nav-text">Dashboard</span></a>
+      <a href="04-plan-aprendizaje.html" class="nav-link"><span class="nav-icon">📋</span><span class="nav-text">Mi
+          plan</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Práctica</div>
+      <a href="05-tutoria-ia.html" class="nav-link"><span class="nav-icon">💬</span><span class="nav-text">Tutoría
+          IA</span></a>
+      <a href="06-mecanografia.html" class="nav-link"><span class="nav-icon">⌨️</span><span
+          class="nav-text">Mecanografía</span></a>
+      <a href="07-lectura-pronunciacion.html" class="nav-link active"><span class="nav-icon">🎙️</span><span
+          class="nav-text">Pronunciación</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <a href="08-progreso-estadisticas.html" class="nav-link"><span class="nav-icon">📈</span><span class="nav-text">Mi
+          progreso</span></a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sb-av">D</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name">David</div>
+          <div class="user-level">Intermedio B1</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <span>↩</span>
+        <span class="btn-logout-text">Cerrar sesión</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOOLTIP -->
+  <div class="tooltip-box" id="tooltip"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Lectura y <em>Pronunciación</em></h1>
+        <p>Escucha el modelo, graba tu voz y recibe retroalimentación fonética detallada.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="diff-selector">
+          <button class="diff-btn" onclick="setDiff(this,'facil')">Fácil</button>
+          <button class="diff-btn active" onclick="setDiff(this,'intermedio')">Intermedio</button>
+          <button class="diff-btn" onclick="setDiff(this,'avanzado')">Avanzado</button>
+        </div>
+        <div class="topbar-avatar">D</div>
+      </div>
+    </div>
+
+    <!-- HERO BAR -->
+    <div class="hero-bar">
+      <div class="hb-info">
+        <div class="hb-label">Módulo activo</div>
+        <div class="hb-title">Nivel <span>Intermedio</span></div>
+      </div>
+      <div class="hb-xp">
+        <div class="hb-xp-row">
+          <span class="hb-xp-label">XP Pronunciación</span>
+          <span class="hb-xp-val">240 <small>/ 500 XP</small></span>
+        </div>
+        <div class="hb-track">
+          <div class="hb-fill" id="hb-fill"></div>
+        </div>
+        <div class="hb-badge">🎙️ Fonética B1 · 260 XP para el siguiente nivel</div>
+      </div>
+      <div class="hb-stats">
+        <div class="hb-stat"><span class="hb-stat-val teal">8</span><span class="hb-stat-label">Sesiones</span></div>
+        <div class="hb-stat"><span class="hb-stat-val amber">79%</span><span class="hb-stat-label">Promedio</span></div>
+      </div>
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div class="content-grid">
+
+      <!-- TEXT PANEL -->
+      <div class="text-panel">
+
+        <!-- Reading card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-row">
+              <div class="card-icon icon-teal">📖</div>
+              <div>
+                <div class="card-title" id="txt-title">The Morning Routine</div>
+                <div class="card-sub">Lee el texto completo en voz alta</div>
+              </div>
+            </div>
+            <button class="btn-sm" onclick="loadNew()">↻ Nuevo texto</button>
+          </div>
+
+          <div class="reading-text" id="reading-text"></div>
+
+          <div class="vocab-row" id="vocab-row" style="margin-top:1rem">
+            <span class="vocab-label">Palabras clave</span>
+            <span id="vocab-pills"></span>
+          </div>
+
+          <div class="tts-bar">
+            <button class="btn-tts btn-tts-play" id="btn-tts" onclick="toggleTTS()">
+              <span id="tts-icon">▶</span>
+              <span id="tts-label">Escuchar modelo</span>
+            </button>
+            <div class="speed-group">
+              <span class="speed-label">Velocidad</span>
+              <div class="speed-pills">
+                <button class="speed-btn" onclick="setSpeed(this,.7)">0.7×</button>
+                <button class="speed-btn active" onclick="setSpeed(this,1)">1×</button>
+                <button class="speed-btn" onclick="setSpeed(this,1.25)">1.25×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waveform + progress row -->
+        <div class="card" style="padding:1.1rem 1.5rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+            <span style="font-size:.78rem;font-weight:600;color:var(--muted)">Forma de onda</span>
+            <span class="rec-time" id="rec-time">0:00</span>
+          </div>
+          <div class="waveform-wrap" id="waveform">
+            <span class="waveform-idle" id="wf-idle">Graba tu voz para ver la onda</span>
+          </div>
+        </div>
+
+      </div><!-- /text-panel -->
+
+      <!-- RECORD PANEL -->
+      <div class="record-panel">
+
+        <!-- Mic card -->
+        <div class="mic-card">
+          <div class="card-header" style="width:100%;margin-bottom:0">
+            <div class="card-title-row">
+              <div class="card-icon icon-teal">🎙️</div>
+              <div>
+                <div class="card-title">Tu grabación</div>
+                <div class="card-sub">Toca el micrófono para comenzar</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big mic -->
+          <div class="mic-ring" id="mic-ring" onclick="toggleRec()">
+            <svg class="mic-ring-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle class="mic-ring-bg" cx="50" cy="50" r="45" />
+              <circle class="mic-ring-track" id="mic-ring-track" cx="50" cy="50" r="45" />
+            </svg>
+            <div class="mic-btn-inner" id="mic-icon">🎤</div>
+          </div>
+
+          <div class="mic-status-wrap">
+            <div class="mic-status" id="mic-status">Listo para grabar</div>
+            <div class="rec-time show" id="rec-time-big"
+              style="text-align:center;display:none;font-size:1.8rem;margin-top:.3rem">0:00</div>
+          </div>
+
+          <div class="analyzing" id="analyzing">
+            <div class="spin"></div>
+            <p>Analizando pronunciación<span class="analyzing-dots"></span></p>
+          </div>
+
+          <div class="action-row">
+            <button class="btn-action" id="btn-replay" onclick="replayRec()" disabled>▶ Reproducir</button>
+            <button class="btn-action primary" id="btn-analyze" onclick="doAnalyze()" disabled>🔍 Analizar</button>
+          </div>
+        </div>
+
+        <!-- Results card -->
+        <div class="results-card" id="results-card">
+          <div class="card-header" style="margin-bottom:1rem">
+            <div class="card-title-row">
+              <div class="card-icon icon-teal">📊</div>
+              <div class="card-title">Retroalimentación</div>
+            </div>
+          </div>
+
+          <div class="score-wrap">
+            <div class="score-ring">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle class="sr-bg" cx="40" cy="40" r="35" />
+                <circle class="sr-fill" id="sr-fill" cx="40" cy="40" r="35" />
+              </svg>
+              <div class="sr-text" id="sr-text">0%</div>
+            </div>
+            <div class="score-meta">
+              <div class="score-grade" id="score-grade" style="color:var(--teal)">–</div>
+              <div class="score-desc" id="score-desc">–</div>
+            </div>
+          </div>
+
+          <div class="results-section">
+            <div class="rs-label">Palabras con dificultad</div>
+            <div class="bad-words" id="bad-words"></div>
+          </div>
+          <div class="results-section">
+            <div class="rs-label">Sugerencias</div>
+            <div class="feedback-box" id="feedback-box">–</div>
+          </div>
+
+          <button class="btn-retry" onclick="resetAll()">🎤 Intentar de nuevo</button>
+        </div>
+
+        <!-- History card -->
+        <div class="history-card">
+          <div class="card-header" style="margin-bottom:1rem">
+            <div class="card-title-row">
+              <div class="card-icon" style="background:rgba(245,166,35,.1)">📋</div>
+              <div class="card-title">Historial reciente</div>
+            </div>
+          </div>
+          <div class="hist-item">
+            <div class="hist-dot dot-teal" style="background:rgba(14,207,177,.1)">🎙️</div>
+            <div class="hist-meta">
+              <div class="hist-name">The City of Tomorrow</div>
+              <div class="hist-date">Hoy, 09:15 AM</div>
+            </div>
+            <span class="hist-score" style="color:var(--teal)">84%</span>
+          </div>
+          <div class="hist-item">
+            <div class="hist-dot" style="background:rgba(245,166,35,.12)">🎙️</div>
+            <div class="hist-meta">
+              <div class="hist-name">A Walk in the Park</div>
+              <div class="hist-date">Ayer</div>
+            </div>
+            <span class="hist-score" style="color:var(--amber)">71%</span>
+          </div>
+          <div class="hist-item">
+            <div class="hist-dot" style="background:rgba(14,207,177,.1)">🎙️</div>
+            <div class="hist-meta">
+              <div class="hist-name">The Morning Routine</div>
+              <div class="hist-date">Hace 2 días</div>
+            </div>
+            <span class="hist-score" style="color:var(--teal)">79%</span>
+          </div>
+          <div class="hist-item">
+            <div class="hist-dot" style="background:rgba(226,75,74,.08)">🎙️</div>
+            <div class="hist-meta">
+              <div class="hist-name">Technology & Society</div>
+              <div class="hist-date">Hace 3 días</div>
+            </div>
+            <span class="hist-score" style="color:var(--error)">63%</span>
+          </div>
+        </div>
+
+      </div><!-- /record-panel -->
+
+    </div><!-- /content-grid -->
+
+  </main>
+
+  <script>
+    // ─── DATA ────────────────────────────────────────────────────
+    const TEXTS = {
+      facil: {
+        title: "A Walk in the Park",
+        text: "Every Sunday, Maria goes to the park near her house. She likes to sit on the bench and watch the birds. The fresh air makes her feel happy and relaxed.",
+        complex: ["relaxed", "Sunday", "bench"]
+      },
+      intermedio: {
+        title: "The Morning Routine",
+        text: "Every morning begins with a choice. You can either greet the day with enthusiasm, or let it pass without intention. The people who succeed are often those who master their mornings and use them wisely.",
+        complex: ["enthusiasm", "intention", "succeed", "wisely"]
+      },
+      avanzado: {
+        title: "Technology & Society",
+        text: "The proliferation of artificial intelligence throughout contemporary society has engendered unprecedented transformations in how individuals perceive knowledge, labor, and interpersonal communication.",
+        complex: ["proliferation", "engendered", "unprecedented", "perceive", "interpersonal"]
+      }
+    };
+
+    // ─── STATE ───────────────────────────────────────────────────
+    const S = {
+      diff: 'intermedio', speed: 1,
+      isRec: false, hasRec: false,
+      mediaRec: null, chunks: [], blob: null, url: null,
+      recInt: null, recStart: null, recSecs: 0,
+      waveInt: null, ringInt: null,
+      ttsPlay: false,
+      text: '', complexWords: [], recognizedText: '', recordStart: null
+    };
+
+    function getToken() { return localStorage.getItem('linguaai_token'); }
+
+    function checkAuth() {
+      if (!getToken()) { window.location.href = '01-login-registro.html'; return false; }
+      return true;
+    }
+
+    function loadUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+        const nombre = u.nombre || 'Estudiante';
+        const avatarEls = document.querySelectorAll('.user-avatar, .topbar-avatar');
+        avatarEls.forEach(el => el.textContent = nombre.charAt(0).toUpperCase());
+        const nameEls = document.querySelectorAll('.user-name');
+        nameEls.forEach(el => el.textContent = nombre);
+      } catch(_) {}
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+      } catch (_) {}
+      localStorage.removeItem('linguaai_token');
+      localStorage.removeItem('linguaai_user');
+      window.location.href = '01-login-registro.html';
+    }
+
+    // ─── INIT ────────────────────────────────────────────────────
+    function init() {
+      if (!checkAuth()) return;
+      loadUser();
+      renderText();
+      buildWaveform();
+      setTimeout(() => { document.getElementById('hb-fill').style.width = '48%'; }, 400);
+    }
+
+    // ─── TEXT ────────────────────────────────────────────────────
+    function renderText() {
+      const d = TEXTS[S.diff];
+      // If API loaded text, use that instead
+      const title = S.text ? (document.getElementById('txt-title').getAttribute('data-api-title') || d.title) : d.title;
+      const text = S.text || d.text;
+      const complex = S.complexWords.length > 0 ? S.complexWords : d.complex;
+      document.getElementById('txt-title').textContent = title;
+      const container = document.getElementById('reading-text');
+      container.innerHTML = text.split(' ').map(w => {
+        const clean = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+        const isC = complex.includes(clean);
+        return `<span class="word${isC ? ' complex' : ''}" data-word="${clean}"${isC ? ` title="${clean}: /${phoneme(clean)}/"` : ''} onmouseenter="${isC ? `showTip(event,'${clean}: /${phoneme(clean)}/')` : ''}" onmouseleave="hideTip()">${w} </span>`;
+      }).join('');
+      // vocab pills
+      const pills = document.getElementById('vocab-pills');
+      pills.innerHTML = complex.map(w => `<span class="vocab-pill" onmouseenter="showTip(event,'${w}: /${phoneme(w)}/')" onmouseleave="hideTip()">${w}</span>`).join('');
+      resetAll(true);
+    }
+
+    const phonemes = { enthusiasm: 'ɪnˈθjuːziæzəm', intention: 'ɪnˈtenʃən', succeed: 'səkˈsiːd', wisely: 'ˈwaɪzli', relaxed: 'rɪˈlækst', sunday: 'ˈsʌndeɪ', bench: 'bentʃ', proliferation: 'prəˌlɪfəˈreɪʃən', engendered: 'ɪnˈdʒendəd', unprecedented: 'ʌnˈpresɪdentɪd', perceive: 'pəˈsiːv', interpersonal: 'ˌɪntəˈpɜːsənl' };
+    function phoneme(w) { return phonemes[w.toLowerCase()] || w; }
+
+    function setDiff(btn, diff) {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      S.diff = diff;
+      renderText();
+    }
+
+    async function loadNew() {
+      if (!checkAuth()) return;
+      const btn = document.querySelector('.btn-sm');
+      btn.textContent = '↻ Cargando…';
+      try {
+        const res = await fetch('/api/ia/pronunciacion', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({})
+        });
+        if (res.ok) {
+          const data = await res.json();
+          S.text = data.texto;
+          S.complexWords = data.palabrasComplejas || [];
+          if (data.titulo) {
+            document.getElementById('txt-title').setAttribute('data-api-title', data.titulo);
+          }
+          renderText();
+        } else {
+          renderText();
+        }
+      } catch (err) {
+        console.error('Error loading pronunciation text:', err);
+        renderText();
+      }
+      btn.textContent = '↻ Nuevo texto';
+    }
+
+    // ─── TOOLTIP ─────────────────────────────────────────────────
+    function showTip(e, text) {
+      const t = document.getElementById('tooltip');
+      t.textContent = text;
+      t.classList.add('show');
+      moveTip(e);
+    }
+    function moveTip(e) {
+      const t = document.getElementById('tooltip');
+      t.style.left = (e.clientX + 12) + 'px';
+      t.style.top = (e.clientY - 32) + 'px';
+    }
+    function hideTip() { document.getElementById('tooltip').classList.remove('show'); }
+    document.addEventListener('mousemove', e => { if (document.getElementById('tooltip').classList.contains('show')) moveTip(e); });
+
+    // ─── TTS ─────────────────────────────────────────────────────
+    function toggleTTS() {
+      if (S.ttsPlay) { stopTTS(); return; }
+      const d = TEXTS[S.diff];
+      const utt = new SpeechSynthesisUtterance(d.text);
+      utt.lang = 'en-US'; utt.rate = S.speed;
+      const words = document.querySelectorAll('.word');
+      let idx = 0;
+      utt.onboundary = e => {
+        words.forEach(w => w.classList.remove('playing'));
+        if (e.name === 'word' && idx < words.length) { words[idx].classList.add('playing'); idx++; }
+      };
+      utt.onend = stopTTS;
+      speechSynthesis.speak(utt);
+      S.ttsPlay = true;
+      document.getElementById('btn-tts').classList.add('active');
+      document.getElementById('tts-icon').textContent = '⏹';
+      document.getElementById('tts-label').textContent = 'Detener';
+    }
+    function stopTTS() {
+      speechSynthesis.cancel();
+      S.ttsPlay = false;
+      document.getElementById('btn-tts').classList.remove('active');
+      document.getElementById('tts-icon').textContent = '▶';
+      document.getElementById('tts-label').textContent = 'Escuchar modelo';
+      document.querySelectorAll('.word').forEach(w => w.classList.remove('playing'));
+    }
+    function setSpeed(btn, v) {
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      S.speed = v;
+      if (S.ttsPlay) toggleTTS();
+    }
+
+    // ─── WAVEFORM ────────────────────────────────────────────────
+    function buildWaveform() {
+      const wf = document.getElementById('waveform');
+      wf.innerHTML = '<span class="waveform-idle" id="wf-idle">Graba tu voz para ver la onda</span>' +
+        Array(44).fill(0).map((_, i) => `<div class="wb" style="height:${3 + Math.sin(i * .4) * 3 + Math.random() * 4}px;opacity:.2"></div>`).join('');
+    }
+    function animateWave() {
+      document.querySelectorAll('.wb').forEach(b => {
+        b.style.height = (4 + Math.random() * 36) + 'px';
+      });
+    }
+    function idleWave() {
+      document.querySelectorAll('.wb').forEach((b, i) => {
+        b.style.height = (3 + Math.sin(i * .4) * 3 + Math.random() * 4) + 'px';
+        b.style.opacity = '.2';
+      });
+    }
+
+    // ─── RECORDING ───────────────────────────────────────────────
+    async function toggleRec() {
+      if (S.isRec) { stopRec(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        S.chunks = []; S.mediaRec = new MediaRecorder(stream);
+        S.mediaRec.ondataavailable = e => S.chunks.push(e.data);
+        S.mediaRec.onstop = () => {
+          S.blob = new Blob(S.chunks, { type: 'audio/webm' });
+          S.url = URL.createObjectURL(S.blob);
+          S.hasRec = true;
+          stream.getTracks().forEach(t => t.stop());
+          document.getElementById('btn-replay').disabled = false;
+          document.getElementById('btn-analyze').disabled = false;
+        };
+        S.mediaRec.start();
+        S.isRec = true; S.recStart = Date.now(); S.recSecs = 0;
+
+        // UI
+        const ring = document.getElementById('mic-ring');
+        ring.classList.add('recording');
+        document.getElementById('mic-icon').textContent = '⏹';
+        document.getElementById('mic-status').textContent = 'Grabando — lee el texto en voz alta';
+        document.getElementById('mic-status').className = 'mic-status live';
+        document.getElementById('rec-time-big').style.display = 'block';
+        document.getElementById('waveform').classList.add('recording');
+        document.getElementById('wf-idle').style.display = 'none';
+
+        // Timers
+        S.recInt = setInterval(() => {
+          S.recSecs = Math.floor((Date.now() - S.recStart) / 1000);
+          const t = `${Math.floor(S.recSecs / 60)}:${String(S.recSecs % 60).padStart(2, '0')}`;
+          document.getElementById('rec-time').textContent = t;
+          document.getElementById('rec-time-big').textContent = t;
+          // ring progress (max 60s)
+          const pct = Math.min(S.recSecs / 60, 1);
+          const circ = 283; document.getElementById('mic-ring-track').style.strokeDashoffset = circ - (circ * pct);
+        }, 500);
+        S.waveInt = setInterval(animateWave, 80);
+      } catch (e) {
+        alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
+      }
+    }
+
+    function stopRec() {
+      if (S.mediaRec && S.isRec) {
+        S.mediaRec.stop(); S.isRec = false;
+        clearInterval(S.recInt); clearInterval(S.waveInt);
+        document.getElementById('mic-ring').classList.remove('recording');
+        document.getElementById('mic-icon').textContent = '🎤';
+        document.getElementById('mic-status').textContent = 'Grabación lista — analiza tu pronunciación';
+        document.getElementById('mic-status').className = 'mic-status ready';
+        document.getElementById('waveform').classList.remove('recording');
+        idleWave();
+      }
+    }
+
+    function replayRec() {
+      if (!S.url) return;
+      new Audio(S.url).play();
+    }
+
+    // ─── ANALYZE ─────────────────────────────────────────────────
+    async function doAnalyze() {
+      if (!S.hasRec) return;
+      stopTTS();
+      document.getElementById('analyzing').classList.add('show');
+      document.getElementById('btn-analyze').disabled = true;
+      document.getElementById('btn-replay').disabled = true;
+
+      try {
+        // Use speech recognition result if available, otherwise use original text
+        const originalText = S.text || TEXTS[S.diff].text;
+        const recognizedText = S.recognizedText || originalText;
+
+        const res = await fetch('/api/ia/analizar-pronunciacion', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({
+            texto_original: originalText,
+            texto_reconocido: recognizedText
+          })
+        });
+
+        document.getElementById('analyzing').classList.remove('show');
+
+        if (res.ok) {
+          const data = await res.json();
+          const duration = S.recordStart ? Math.round((Date.now() - S.recordStart) / 1000) : 0;
+
+          showResults(data.puntajeFonetico || 0, data.palabrasMalPronunciadas || [], data.retroalimentacion || '');
+
+          // Save session
+          try {
+            await fetch('/api/sesiones', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + getToken()
+              },
+              body: JSON.stringify({
+                modulo: 'pronunciacion',
+                duracion_seg: duration,
+                puntaje: data.puntajeFonetico || 0,
+                puntaje_fonetico: data.puntajeFonetico || 0
+              })
+            });
+          } catch (_) {}
+        } else {
+          showResults(0, [], 'Error al analizar la pronunciación. Intenta de nuevo.');
+        }
+      } catch (err) {
+        document.getElementById('analyzing').classList.remove('show');
+        console.error('Error analyzing pronunciation:', err);
+        showResults(0, [], 'Error al analizar la pronunciación. Intenta de nuevo.');
+      }
+    }
+
+    function showResults(pct, bad, fb) {
+      const card = document.getElementById('results-card');
+      card.classList.add('show');
+
+      const circ = 220, offset = circ - (circ * pct / 100);
+      const fill = document.getElementById('sr-fill');
+      const color = pct >= 80 ? 'var(--teal)' : pct >= 65 ? 'var(--amber)' : 'var(--error)';
+      fill.style.stroke = color;
+      setTimeout(() => { fill.style.strokeDashoffset = offset; }, 50);
+      document.getElementById('sr-text').textContent = pct + '%';
+      document.getElementById('sr-text').style.color = color;
+
+      const grade = pct >= 85 ? '¡Excelente!' : pct >= 70 ? 'Buen trabajo' : pct >= 55 ? 'Sigue practicando' : 'Necesita práctica';
+      document.getElementById('score-grade').textContent = grade;
+      document.getElementById('score-grade').style.color = color;
+      document.getElementById('score-desc').textContent = pct >= 80 ? 'Tu pronunciación es clara y fluida.' : pct >= 65 ? 'Algunas palabras necesitan atención.' : 'Varias palabras requieren práctica adicional.';
+
+      const bw = document.getElementById('bad-words');
+      bw.innerHTML = bad.length ? bad.map(w => `<span class="bad-word">⚠ ${w}</span>`).join('') : '<span style="font-size:.78rem;color:var(--success);font-weight:600">✅ Todas correctas</span>';
+      document.getElementById('feedback-box').textContent = fb;
+
+      // Highlight in text
+      document.querySelectorAll('.word').forEach(el => {
+        const w = el.dataset.word;
+        if (bad.includes(w)) el.classList.add('wrong');
+        else el.classList.add('correct');
+      });
+    }
+
+    function resetAll(silent = false) {
+      S.hasRec = false; S.blob = null; S.url = null;
+      clearInterval(S.recInt); clearInterval(S.waveInt);
+      if (S.isRec && S.mediaRec) { try { S.mediaRec.stop(); } catch (e) { } S.isRec = false; }
+      document.getElementById('mic-ring').classList.remove('recording');
+      document.getElementById('mic-icon').textContent = '🎤';
+      document.getElementById('mic-status').textContent = 'Listo para grabar';
+      document.getElementById('mic-status').className = 'mic-status';
+      document.getElementById('rec-time-big').style.display = 'none';
+      document.getElementById('rec-time').textContent = '0:00';
+      document.getElementById('rec-time-big').textContent = '0:00';
+      document.getElementById('mic-ring-track').style.strokeDashoffset = '283';
+      document.getElementById('btn-replay').disabled = true;
+      document.getElementById('btn-analyze').disabled = true;
+      document.getElementById('analyzing').classList.remove('show');
+      if (!silent) {
+        document.getElementById('results-card').classList.remove('show');
+        document.querySelectorAll('.word').forEach(w => { w.classList.remove('wrong', 'correct', 'playing'); });
+      }
+      idleWave();
+      document.getElementById('wf-idle').style.display = '';
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

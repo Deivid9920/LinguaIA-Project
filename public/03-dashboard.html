@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaAI — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --teal: #0ECFB1;
+      --amber: #F5A623;
+      --ice: #B5D4F4;
+      --success: #1D9E75;
+      --error: #E24B4A;
+      --slate: #334155;
+      --white: #FFFFFF;
+      --paper: #F4F7FF;
+      --border: rgba(11, 31, 58, .09);
+      --muted: rgba(11, 31, 58, .42);
+      --sidebar-w: 72px;
+      --sidebar-expanded: 240px;
+      --trans: all .22s cubic-bezier(.4, 0, .2, 1);
+      --radius: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Lexend', sans-serif;
+      background: var(--paper);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════
+       SIDEBAR
+    ══════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1.25rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 200;
+      transition: width .28s cubic-bezier(.4, 0, .2, 1);
+      overflow: hidden;
+    }
+
+    .sidebar:hover {
+      width: var(--sidebar-expanded);
+      align-items: flex-start;
+      padding: 1.5rem 1rem 1.25rem;
+    }
+
+    /* LOGO */
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: 2.5rem;
+      padding: 0 .25rem;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .sidebar:hover .sidebar-logo {
+      justify-content: flex-start;
+      padding: 0 .5rem;
+    }
+
+    .logo-svg .l-node {
+      transition: fill .25s ease;
+    }
+
+    .logo-svg .l-line {
+      transition: stroke .25s ease;
+    }
+
+    .logo-svg:hover .l-node:nth-child(3) {
+      fill: var(--teal);
+    }
+
+    .logo-svg:hover .l-node:nth-child(4) {
+      fill: var(--amber);
+    }
+
+    .logo-svg:hover .l-node:nth-child(5) {
+      fill: var(--ice);
+    }
+
+    .logo-svg:hover .l-node:nth-child(6) {
+      fill: var(--teal);
+    }
+
+    .logo-svg:hover .l-node:nth-child(7) {
+      fill: var(--amber);
+    }
+
+    .logo-svg:hover .l-line {
+      stroke: var(--teal);
+    }
+
+    .logo-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+      opacity: 0;
+      transition: opacity .2s .05s;
+      white-space: nowrap;
+    }
+
+    .sidebar:hover .logo-name {
+      opacity: 1;
+    }
+
+    /* NAV */
+    .nav-section {
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .28);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .5rem;
+      padding: 0 .75rem;
+      white-space: nowrap;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity .18s, height .18s;
+    }
+
+    .sidebar:hover .nav-label {
+      opacity: 1;
+      height: 1.4rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .72rem;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, .5);
+      font-size: .875rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: .15rem;
+      transition: var(--trans);
+      cursor: pointer;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .sidebar:hover .nav-link {
+      justify-content: flex-start;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .nav-link.active {
+      color: var(--navy);
+      background: var(--teal);
+    }
+
+    .nav-link.active .nav-icon {
+      color: var(--navy);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center;
+    }
+
+    .nav-text {
+      opacity: 0;
+      transition: opacity .18s .04s;
+      overflow: hidden;
+    }
+
+    .sidebar:hover .nav-text {
+      opacity: 1;
+    }
+
+    /* SIDEBAR FOOTER */
+    .sidebar-footer {
+      margin-top: auto;
+      width: 100%;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar:hover .sidebar-footer {
+      align-items: flex-start;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem;
+      border-radius: 12px;
+      width: 100%;
+      transition: var(--trans);
+    }
+
+    .user-chip:hover {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .18s;
+      white-space: nowrap;
+    }
+
+    .sidebar:hover .user-info {
+      opacity: 1;
+    }
+
+    .user-name {
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .user-level {
+      color: rgba(255, 255, 255, .38);
+      font-size: .72rem;
+      margin-top: .1rem;
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .3);
+      cursor: pointer;
+      font-size: .8rem;
+      font-family: 'Lexend', sans-serif;
+      padding: .55rem .5rem;
+      border-radius: 10px;
+      transition: var(--trans);
+      width: 100%;
+      margin-top: .4rem;
+      white-space: nowrap;
+      justify-content: center;
+    }
+
+    .sidebar:hover .btn-logout {
+      justify-content: flex-start;
+    }
+
+    .btn-logout:hover {
+      color: rgba(255, 255, 255, .65);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .btn-logout-text {
+      opacity: 0;
+      transition: opacity .18s;
+    }
+
+    .sidebar:hover .btn-logout-text {
+      opacity: 1;
+    }
+
+    /* ══════════════════════════════
+       MAIN
+    ══════════════════════════════ */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 2rem 2rem 2rem;
+      min-width: 0;
+      transition: margin-left .28s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .topbar-left h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.025em;
+      line-height: 1.2;
+    }
+
+    .topbar-left h1 em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .topbar-left p {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: .25rem;
+      font-weight: 400;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: .6rem 1rem;
+      font-size: .82rem;
+      color: var(--muted);
+      font-family: 'Lexend', sans-serif;
+      cursor: text;
+      transition: var(--trans);
+      min-width: 180px;
+    }
+
+    .search-box:hover {
+      border-color: var(--teal);
+    }
+
+    .search-icon {
+      font-size: 1rem;
+      opacity: .5;
+    }
+
+    .topbar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--trans);
+      color: var(--navy);
+      position: relative;
+    }
+
+    .topbar-btn:hover {
+      border-color: var(--teal);
+      background: rgba(14, 207, 177, .06);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--white);
+    }
+
+    .topbar-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: var(--trans);
+      border: 2px solid transparent;
+    }
+
+    .topbar-avatar:hover {
+      border-color: var(--teal);
+      transform: scale(1.05);
+    }
+
+    /* ══════════════════════════════
+       XP HERO CARD
+    ══════════════════════════════ */
+    .hero-card {
+      background: var(--navy);
+      border-radius: 22px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 207, 177, .22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      left: 30%;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 166, 35, .12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-greeting {
+      font-size: .75rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .4);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .4rem;
+    }
+
+    .hero-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.025em;
+      margin-bottom: .25rem;
+    }
+
+    .hero-name span {
+      color: var(--teal);
+    }
+
+    .hero-sub {
+      font-size: .82rem;
+      color: rgba(255, 255, 255, .4);
+      font-weight: 400;
+    }
+
+    .hero-xp {
+      flex: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .6rem;
+    }
+
+    .xp-label {
+      font-size: .72rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .4);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .xp-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .xp-value small {
+      font-size: .72rem;
+      color: rgba(255, 255, 255, .35);
+      font-weight: 400;
+    }
+
+    .xp-track {
+      height: 8px;
+      background: rgba(255, 255, 255, .1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #0bb59c);
+      border-radius: 99px;
+      transition: width 1.2s cubic-bezier(.4, 0, .2, 1);
+      width: 0%;
+      box-shadow: 0 0 12px rgba(14, 207, 177, .4);
+    }
+
+    .xp-level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-top: .75rem;
+      padding: .28rem .8rem;
+      border-radius: 99px;
+      background: rgba(245, 166, 35, .15);
+      border: 1px solid rgba(245, 166, 35, .3);
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 14px;
+      padding: .85rem 1.1rem;
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .hero-stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -.03em;
+      line-height: 1;
+    }
+
+    .hero-stat-val.teal {
+      color: var(--teal);
+    }
+
+    .hero-stat-val.amber {
+      color: var(--amber);
+    }
+
+    .hero-stat-label {
+      font-size: .65rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .35);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-top: .3rem;
+    }
+
+    /* ══════════════════════════════
+       GRID PRINCIPAL
+    ══════════════════════════════ */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 300px;
+      grid-template-rows: auto auto;
+      gap: 1.1rem;
+    }
+
+    /* ══════════════════════════════
+       MÓDULOS (cards)
+    ══════════════════════════════ */
+    .module-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: .9rem;
+      cursor: pointer;
+      transition: var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      opacity: .07;
+      transform: translate(40%, -40%);
+      transition: opacity .22s, transform .22s;
+    }
+
+    .module-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 32px rgba(11, 31, 58, .10);
+      border-color: rgba(14, 207, 177, .35);
+    }
+
+    .module-card:hover::before {
+      opacity: .12;
+      transform: translate(35%, -35%);
+    }
+
+    .module-card:active {
+      transform: translateY(-1px);
+    }
+
+    .mc-teal::before {
+      background: var(--teal);
+    }
+
+    .mc-amber::before {
+      background: var(--amber);
+    }
+
+    .module-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .mc-teal .module-icon {
+      background: rgba(14, 207, 177, .1);
+    }
+
+    .mc-amber .module-icon {
+      background: rgba(245, 166, 35, .12);
+    }
+
+    .module-name {
+      font-size: .98rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.01em;
+    }
+
+    .module-desc {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.55;
+      font-weight: 400;
+    }
+
+    .module-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .module-tag {
+      font-size: .68rem;
+      font-weight: 700;
+      padding: .22rem .7rem;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .mc-teal .module-tag {
+      background: rgba(14, 207, 177, .1);
+      color: #0aa890;
+    }
+
+    .mc-amber .module-tag {
+      background: rgba(245, 166, 35, .13);
+      color: #b8780e;
+    }
+
+    .module-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: .85rem;
+      color: var(--muted);
+      transition: var(--trans);
+    }
+
+    .module-card:hover .module-arrow {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--navy);
+    }
+
+    /* ══════════════════════════════
+       RIGHT COLUMN (sidebar right)
+    ══════════════════════════════ */
+    .right-col {
+      grid-row: 1 / 3;
+      grid-column: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    /* ══════════════════════════════
+       PLAN CARD
+    ══════════════════════════════ */
+    .plan-card,
+    .activity-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      border: 1.5px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-title {
+      font-size: .92rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.01em;
+    }
+
+    .btn-edit {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--teal);
+      background: rgba(14, 207, 177, .08);
+      border: none;
+      cursor: pointer;
+      font-family: 'Lexend', sans-serif;
+      padding: .25rem .65rem;
+      border-radius: 8px;
+      transition: var(--trans);
+    }
+
+    .btn-edit:hover {
+      background: rgba(14, 207, 177, .15);
+    }
+
+    .plan-item {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .plan-item:last-child {
+      border-bottom: none;
+    }
+
+    .plan-item-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(14, 207, 177, .08);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+
+    .plan-item-text strong {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .plan-item-text small {
+      font-size: .7rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* ══════════════════════════════
+       ACTIVITY
+    ══════════════════════════════ */
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .55rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+
+    .dot-teal {
+      background: rgba(14, 207, 177, .1);
+    }
+
+    .dot-amber {
+      background: rgba(245, 166, 35, .12);
+    }
+
+    .activity-name {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .activity-date {
+      font-size: .7rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .activity-score {
+      margin-left: auto;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--teal);
+      white-space: nowrap;
+    }
+
+    /* ══════════════════════════════
+       BOTTOM ROW (spans cols 1-3)
+    ══════════════════════════════ */
+    .bottom-row {
+      grid-column: 1 / 4;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.1rem;
+    }
+
+    /* Progress mini-chart card */
+    .progress-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      border: 1.5px solid var(--border);
+    }
+
+    .progress-bars {
+      display: flex;
+      flex-direction: column;
+      gap: .9rem;
+      margin-top: 1rem;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+    }
+
+    .progress-label {
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--navy);
+      min-width: 90px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(11, 31, 58, .07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill-bar {
+      height: 100%;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 1.1s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .pf-teal {
+      background: linear-gradient(90deg, var(--teal), #0bb59c);
+    }
+
+    .pf-amber {
+      background: linear-gradient(90deg, var(--amber), #d98b10);
+    }
+
+    .pf-ice {
+      background: linear-gradient(90deg, var(--ice), #7aaee8);
+    }
+
+    .progress-pct-label {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--slate);
+      min-width: 30px;
+      text-align: right;
+    }
+
+    /* Streak card */
+    .streak-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      border: 1.5px solid var(--border);
+    }
+
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: .4rem;
+      margin-top: 1rem;
+    }
+
+    .streak-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    .streak-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: .7rem;
+      transition: var(--trans);
+    }
+
+    .streak-dot.done {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .streak-dot.today {
+      background: rgba(14, 207, 177, .1);
+      border-color: var(--teal);
+      color: var(--teal);
+      font-weight: 700;
+      box-shadow: 0 0 0 3px rgba(14, 207, 177, .2);
+    }
+
+    .streak-dot.missed {
+      background: rgba(226, 75, 74, .07);
+      border-color: rgba(226, 75, 74, .2);
+      color: rgba(226, 75, 74, .6);
+      font-size: .65rem;
+    }
+
+    .streak-day-label {
+      font-size: .62rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .streak-summary {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .7rem 1rem;
+      background: rgba(14, 207, 177, .06);
+      border-radius: 12px;
+      border: 1px solid rgba(14, 207, 177, .15);
+    }
+
+    .streak-fire {
+      font-size: 1.2rem;
+    }
+
+    .streak-text {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .streak-text span {
+      color: var(--teal);
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 1200px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr 300px;
+      }
+
+      .bottom-row {
+        grid-column: 1 / 3;
+      }
+
+      .right-col {
+        grid-column: 3;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .right-col {
+        grid-column: 1 / 3;
+        grid-row: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .bottom-row {
+        grid-column: 1 / 3;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar {
+        width: 0;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 1.25rem;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .right-col {
+        grid-column: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .bottom-row {
+        grid-column: 1;
+      }
+
+      .hero-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+      }
+
+      .hero-stats {
+        flex-direction: row;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+      }
+
+      .search-box {
+        display: none;
+      }
+    }
+
+    /* ══════════════════════════════
+       ANIMACIONES ENTRADA
+    ══════════════════════════════ */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-card {
+      animation: fadeUp .4s ease both;
+    }
+
+    .module-card:nth-child(1) {
+      animation: fadeUp .38s .05s ease both;
+    }
+
+    .module-card:nth-child(2) {
+      animation: fadeUp .38s .1s ease both;
+    }
+
+    .module-card:nth-child(3) {
+      animation: fadeUp .38s .15s ease both;
+    }
+
+    .right-col {
+      animation: fadeUp .4s .12s ease both;
+    }
+
+    .bottom-row {
+      animation: fadeUp .4s .2s ease both;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─────── SIDEBAR ─────── -->
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <svg class="logo-svg" width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true">
+        <line class="l-line" x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <line class="l-line" x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <circle class="l-node" cx="10" cy="8" r="5" fill="white" />
+        <circle class="l-node" cx="10" cy="19" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="10" cy="30" r="5" fill="white" />
+        <circle class="l-node" cx="21" cy="30" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="32" cy="30" r="5" fill="white" />
+      </svg>
+      <span class="logo-name">LinguaAI</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a href="03-dashboard.html" class="nav-link active">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-text">Dashboard</span>
+      </a>
+      <a href="04-plan-aprendizaje.html" class="nav-link">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Mi plan</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Práctica</div>
+      <a href="05-tutoria-ia.html" class="nav-link">
+        <span class="nav-icon">💬</span>
+        <span class="nav-text">Tutoría IA</span>
+      </a>
+      <a href="06-mecanografia.html" class="nav-link">
+        <span class="nav-icon">⌨️</span>
+        <span class="nav-text">Mecanografía</span>
+      </a>
+      <a href="07-lectura-pronunciacion.html" class="nav-link">
+        <span class="nav-icon">🎙️</span>
+        <span class="nav-text">Pronunciación</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <a href="08-progreso-estadisticas.html" class="nav-link">
+        <span class="nav-icon">📈</span>
+        <span class="nav-text">Mi progreso</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sidebar-avatar">D</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">David</div>
+          <div class="user-level">Intermedio B1</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <span>↩</span>
+        <span class="btn-logout-text">Cerrar sesión</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ─────── MAIN ─────── -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Hola, <em id="header-name">David</em> 👋</h1>
+        <p>Continúa construyendo el hábito — llevas 5 días seguidos.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          Buscar módulo…
+        </div>
+        <button class="topbar-btn" title="Notificaciones">
+          🔔
+          <span class="notif-dot"></span>
+        </button>
+        <div class="topbar-avatar" id="topbar-avatar">D</div>
+      </div>
+    </div>
+
+    <!-- HERO / XP -->
+    <div class="hero-card">
+      <div class="hero-left">
+        <div class="hero-greeting">Progreso de hoy</div>
+        <div class="hero-name">Nivel <span>Intermedio</span></div>
+        <div class="hero-sub">Sigue así — vas por buen camino</div>
+      </div>
+      <div class="hero-xp">
+        <div class="xp-meta">
+          <span class="xp-label">Experiencia acumulada</span>
+          <span class="xp-value" id="xp-value">340 <small>/ 1 000 XP</small></span>
+        </div>
+        <div class="xp-track">
+          <div class="xp-fill" id="xp-fill" style="width:0%"></div>
+        </div>
+        <div class="xp-level-badge">⭐ Intermedio B1 · 660 XP para el siguiente nivel</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-val teal">12</span>
+          <span class="hero-stat-label">Sesiones</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-val amber">5</span>
+          <span class="hero-stat-label">Racha</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID PRINCIPAL -->
+    <div class="dashboard-grid">
+
+      <!-- Módulo 1 -->
+      <a class="module-card mc-teal" href="05-tutoria-ia.html">
+        <div class="module-icon">💬</div>
+        <div>
+          <div class="module-name">Tutoría interactiva</div>
+          <div class="module-desc">Conversa con tu agente IA y recibe correcciones gramaticales en tiempo real.</div>
+        </div>
+        <div class="module-footer">
+          <span class="module-tag">IA activa</span>
+          <span class="module-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- Módulo 2 -->
+      <a class="module-card mc-amber" href="06-mecanografia.html">
+        <div class="module-icon">⌨️</div>
+        <div>
+          <div class="module-name">Mecanografía</div>
+          <div class="module-desc">Practica con textos generados por IA. Mide tu velocidad WPM y precisión.</div>
+        </div>
+        <div class="module-footer">
+          <span class="module-tag">52 WPM prom.</span>
+          <span class="module-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- Módulo 3 -->
+      <a class="module-card mc-teal" href="07-lectura-pronunciacion.html">
+        <div class="module-icon">🎙️</div>
+        <div>
+          <div class="module-name">Pronunciación</div>
+          <div class="module-desc">Escucha el modelo TTS, graba tu voz y recibe retroalimentación fonética detallada.
+          </div>
+        </div>
+        <div class="module-footer">
+          <span class="module-tag">TTS + Voz</span>
+          <span class="module-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-col">
+
+        <!-- Plan activo -->
+        <div class="plan-card">
+          <div class="card-header">
+            <span class="card-title">Mi plan activo</span>
+            <button class="btn-edit" onclick="window.location='04-plan-aprendizaje.html'">Editar →</button>
+          </div>
+          <div class="plan-item">
+            <div class="plan-item-icon">🎯</div>
+            <div class="plan-item-text">
+              <strong id="plan-objetivo">Nivel avanzado</strong>
+              <small>Objetivo</small>
+            </div>
+          </div>
+          <div class="plan-item">
+            <div class="plan-item-icon">📅</div>
+            <div class="plan-item-text">
+              <strong id="plan-dias">5 días / semana</strong>
+              <small>Frecuencia</small>
+            </div>
+          </div>
+          <div class="plan-item">
+            <div class="plan-item-icon">🔍</div>
+            <div class="plan-item-text">
+              <strong id="plan-areas">Conversación, Gramática</strong>
+              <small>Áreas de enfoque</small>
+            </div>
+          </div>
+          <div class="plan-item">
+            <div class="plan-item-icon">🟢</div>
+            <div class="plan-item-text">
+              <strong>Activo</strong>
+              <small>Estado del plan</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actividad reciente -->
+        <div class="activity-card">
+          <div class="card-header">
+            <span class="card-title">Actividad reciente</span>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-teal">💬</div>
+            <div>
+              <div class="activity-name">Sesión de tutoría</div>
+              <div class="activity-date">Hoy, 10:30 AM</div>
+            </div>
+            <span class="activity-score">85%</span>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-amber">⌨️</div>
+            <div>
+              <div class="activity-name">Mecanografía — Nivel medio</div>
+              <div class="activity-date">Hoy, 09:15 AM</div>
+            </div>
+            <span class="activity-score">58 WPM</span>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-teal">🎙️</div>
+            <div>
+              <div class="activity-name">Pronunciación</div>
+              <div class="activity-date">Ayer</div>
+            </div>
+            <span class="activity-score">79%</span>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-amber">💬</div>
+            <div>
+              <div class="activity-name">Sesión de tutoría</div>
+              <div class="activity-date">Hace 2 días</div>
+            </div>
+            <span class="activity-score">82%</span>
+          </div>
+        </div>
+
+      </div><!-- /right-col -->
+
+      <!-- BOTTOM ROW -->
+      <div class="bottom-row">
+
+        <!-- Habilidades -->
+        <div class="progress-card">
+          <div class="card-header">
+            <span class="card-title">Habilidades evaluadas</span>
+            <button class="btn-edit" onclick="window.location='08-progreso-estadisticas.html'">Ver todo →</button>
+          </div>
+          <div class="progress-bars">
+            <div class="progress-row">
+              <span class="progress-label">Gramática</span>
+              <div class="progress-track">
+                <div class="progress-fill-bar pf-teal" id="bar-gram"></div>
+              </div>
+              <span class="progress-pct-label" id="pct-gram">0%</span>
+            </div>
+            <div class="progress-row">
+              <span class="progress-label">Vocabulario</span>
+              <div class="progress-track">
+                <div class="progress-fill-bar pf-amber" id="bar-voc"></div>
+              </div>
+              <span class="progress-pct-label" id="pct-voc">0%</span>
+            </div>
+            <div class="progress-row">
+              <span class="progress-label">Pronunciación</span>
+              <div class="progress-track">
+                <div class="progress-fill-bar pf-ice" id="bar-pron"></div>
+              </div>
+              <span class="progress-pct-label" id="pct-pron">0%</span>
+            </div>
+            <div class="progress-row">
+              <span class="progress-label">Comprensión</span>
+              <div class="progress-track">
+                <div class="progress-fill-bar pf-teal" id="bar-comp"></div>
+              </div>
+              <span class="progress-pct-label" id="pct-comp">0%</span>
+            </div>
+            <div class="progress-row">
+              <span class="progress-label">Mecanografía</span>
+              <div class="progress-track">
+                <div class="progress-fill-bar pf-amber" id="bar-mec"></div>
+              </div>
+              <span class="progress-pct-label" id="pct-mec">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Racha semanal -->
+        <div class="streak-card">
+          <div class="card-header">
+            <span class="card-title">Racha semanal</span>
+          </div>
+          <div class="streak-grid" id="streak-grid"></div>
+          <div class="streak-summary">
+            <span class="streak-fire">🔥</span>
+            <span class="streak-text"><span id="streak-count">5</span> días seguidos — ¡sigue así!</span>
+          </div>
+        </div>
+
+      </div><!-- /bottom-row -->
+
+    </div><!-- /dashboard-grid -->
+
+  </main>
+
+  <script>
+    // ── INIT ─────────────────────────────────────
+    function getToken() { return localStorage.getItem('linguaai_token'); }
+
+    async function init() {
+      if (!getToken()) { window.location.href = '01-login-registro.html'; return; }
+      loadUserInfo();
+      await loadDashboardData();
+      await loadActividadReciente();
+      await loadPlanResumen();
+      renderStreak();
+    }
+
+    function loadUserInfo() {
+      try {
+        const u = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+        const nombre = u.nombre || 'Estudiante';
+        document.getElementById('header-name').textContent = nombre;
+        document.getElementById('sidebar-name').textContent = nombre;
+        const ini = nombre.charAt(0).toUpperCase();
+        document.getElementById('sidebar-avatar').textContent = ini;
+        document.getElementById('topbar-avatar').textContent = ini;
+        // Update level display
+        const nivel = u.nivel || 'Principiante';
+        document.querySelector('.user-level').textContent = nivel;
+      } catch(_) {}
+    }
+
+    async function loadDashboardData() {
+      try {
+        const res = await fetch('/api/progreso', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!res.ok) throw new Error('Error loading progress');
+        const data = await res.json();
+
+        // XP calculation
+        const xp = data.puntos_xp || 0;
+        const nivel = data.nivel_xp || 'Principiante';
+        let maxXp = 800;
+        if (nivel === 'Intermedio') maxXp = 2000;
+        if (nivel === 'Avanzado') maxXp = 3000;
+        const xpPct = Math.min((xp / maxXp) * 100, 100);
+
+        document.getElementById('xp-fill').style.width = xpPct + '%';
+        document.getElementById('xp-value').innerHTML = `${xp} <small>/ ${maxXp} XP</small>`;
+
+        // Update hero card level
+        document.querySelector('.hero-name').innerHTML = `Nivel <span>${nivel}</span>`;
+
+        // Update hero stats
+        const statsEls = document.querySelectorAll('.hero-stat-val');
+        if (statsEls[0]) statsEls[0].textContent = data.total_sesiones || 0;
+
+        // Update skill bars with available data
+        animateBars(data);
+
+        // Update localStorage with latest level
+        try {
+          const user = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+          user.nivel = nivel;
+          localStorage.setItem('linguaai_user', JSON.stringify(user));
+        } catch(_) {}
+      } catch (err) {
+        console.error('Error loading dashboard data:', err);
+        // Fallback: use default values
+        animateXP(340, 1000);
+        animateBars({});
+      }
+    }
+
+    function animateXP(xp, max) {
+      setTimeout(() => {
+        document.getElementById('xp-fill').style.width = `${(xp / max) * 100}%`;
+      }, 400);
+    }
+
+    function animateBars(data) {
+      // Use progreso data for skill percentages
+      const bars = {
+        'bar-gram': 72, // defaults
+        'bar-voc': 58,
+        'bar-pron': data.pronun_promedio || 65,
+        'bar-comp': 80,
+        'bar-mec': data.wpm_promedio ? Math.min(Math.round(data.wpm_promedio / 2), 100) : 52,
+      };
+      const pcts = {
+        'pct-gram': bars['bar-gram'] + '%',
+        'pct-voc': bars['bar-voc'] + '%',
+        'pct-pron': bars['bar-pron'] + '%',
+        'pct-comp': bars['bar-comp'] + '%',
+        'pct-mec': bars['bar-mec'] + '%',
+      };
+      setTimeout(() => {
+        Object.entries(bars).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el) el.style.width = val + '%';
+        });
+        Object.entries(pcts).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        });
+      }, 500);
+    }
+
+    async function loadActividadReciente() {
+      try {
+        const res = await fetch('/api/sesiones/recientes', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!res.ok) throw new Error('Error loading activity');
+        const sesiones = await res.json();
+
+        const container = document.querySelector('.activity-card');
+        const header = container.querySelector('.card-header');
+        // Clear existing items but keep header
+        container.innerHTML = '';
+        container.appendChild(header);
+
+        const moduleConfig = {
+          tutoria: { icon: '💬', class: 'dot-teal', label: 'Sesión de tutoría' },
+          mecanografia: { icon: '⌨️', class: 'dot-amber', label: 'Mecanografía' },
+          pronunciacion: { icon: '🎙️', class: 'dot-teal', label: 'Pronunciación' },
+        };
+
+        if (Array.isArray(sesiones) && sesiones.length > 0) {
+          sesiones.forEach(s => {
+            const cfg = moduleConfig[s.modulo] || moduleConfig.tutoria;
+            const score = s.wpm ? `${s.wpm} WPM` : s.puntaje ? `${s.puntaje}%` : '—';
+            const fecha = new Date(s.fecha_sesion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+            const item = document.createElement('div');
+            item.className = 'activity-item';
+            item.innerHTML = `
+              <div class="activity-dot ${cfg.class}">${cfg.icon}</div>
+              <div>
+                <div class="activity-name">${cfg.label}</div>
+                <div class="activity-date">${fecha}</div>
+              </div>
+              <span class="activity-score">${score}</span>`;
+            container.appendChild(item);
+          });
+        }
+      } catch (err) {
+        console.error('Error loading activity:', err);
+      }
+    }
+
+    async function loadPlanResumen() {
+      try {
+        const res = await fetch('/api/plan', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!res.ok) return;
+        const plan = await res.json();
+
+        if (plan.nivel_objetivo) document.getElementById('plan-objetivo').textContent = plan.nivel_objetivo;
+        if (plan.dias_practica) document.getElementById('plan-dias').textContent = `${plan.dias_practica.length} días / semana`;
+        if (plan.areas) document.getElementById('plan-areas').textContent = plan.areas;
+      } catch (err) {
+        console.error('Error loading plan:', err);
+      }
+    }
+
+    function renderStreak() {
+      const days = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+      const states = ['done', 'done', 'done', 'done', 'done', 'today', ''];
+      const emojis = ['✓', '✓', '✓', '✓', '✓', '·', ''];
+      const grid = document.getElementById('streak-grid');
+      days.forEach((d, i) => {
+        const cls = states[i] ? `streak-dot ${states[i]}` : 'streak-dot';
+        grid.innerHTML += `
+        <div class="streak-day">
+          <div class="${cls}">${emojis[i]}</div>
+          <span class="streak-day-label">${d}</span>
+        </div>`;
+      });
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+      } catch (_) {}
+      localStorage.removeItem('linguaai_token');
+      localStorage.removeItem('linguaai_user');
+      window.location.href = '01-login-registro.html';
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

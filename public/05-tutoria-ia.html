@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaAI — Tutoría IA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --teal: #0ECFB1;
+      --amber: #F5A623;
+      --ice: #B5D4F4;
+      --success: #1D9E75;
+      --error: #E24B4A;
+      --slate: #334155;
+      --white: #FFFFFF;
+      --paper: #F4F7FF;
+      --border: rgba(11, 31, 58, .09);
+      --muted: rgba(11, 31, 58, .42);
+      --trans: all .22s cubic-bezier(.4, 0, .2, 1);
+      --sidebar-w: 72px;
+      --sidebar-expanded: 240px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Lexend', sans-serif;
+      background: var(--paper);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1.25rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 200;
+      transition: width .28s cubic-bezier(.4, 0, .2, 1);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar:hover {
+      width: var(--sidebar-expanded);
+      align-items: flex-start;
+      padding: 1.5rem 1rem 1.25rem;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: 2.5rem;
+      padding: 0 .25rem;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+      cursor: default;
+      user-select: none;
+    }
+
+    .sidebar:hover .sidebar-logo {
+      justify-content: flex-start;
+      padding: 0 .5rem;
+    }
+
+    .logo-svg .l-node {
+      transition: fill .25s ease;
+    }
+
+    .logo-svg .l-line {
+      transition: stroke .25s ease;
+    }
+
+    .logo-svg:hover .l-node:nth-child(3) {
+      fill: var(--teal);
+    }
+
+    .logo-svg:hover .l-node:nth-child(4) {
+      fill: var(--amber);
+    }
+
+    .logo-svg:hover .l-node:nth-child(5) {
+      fill: var(--ice);
+    }
+
+    .logo-svg:hover .l-node:nth-child(6) {
+      fill: var(--teal);
+    }
+
+    .logo-svg:hover .l-node:nth-child(7) {
+      fill: var(--amber);
+    }
+
+    .logo-svg:hover .l-line {
+      stroke: var(--teal);
+    }
+
+    .logo-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+      opacity: 0;
+      transition: opacity .2s .05s;
+      white-space: nowrap;
+    }
+
+    .sidebar:hover .logo-name {
+      opacity: 1;
+    }
+
+    .nav-section {
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .28);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .5rem;
+      padding: 0 .75rem;
+      white-space: nowrap;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity .18s, height .18s;
+    }
+
+    .sidebar:hover .nav-label {
+      opacity: 1;
+      height: 1.4rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .72rem;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, .5);
+      font-size: .875rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: .15rem;
+      transition: var(--trans);
+      cursor: pointer;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .sidebar:hover .nav-link {
+      justify-content: flex-start;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .nav-link.active {
+      color: var(--navy);
+      background: var(--teal);
+    }
+
+    .nav-link.active .material-symbols-outlined {
+      color: var(--navy);
+    }
+
+    .nav-link .material-symbols-outlined {
+      color: rgba(255, 255, 255, .4);
+      transition: var(--trans);
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center;
+    }
+
+    .nav-link:hover .material-symbols-outlined {
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center;
+    }
+
+    .nav-text {
+      opacity: 0;
+      transition: opacity .18s .04s;
+      overflow: hidden;
+    }
+
+    .sidebar:hover .nav-text {
+      opacity: 1;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      width: 100%;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar:hover .sidebar-footer {
+      align-items: flex-start;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem;
+      border-radius: 12px;
+      width: 100%;
+      transition: var(--trans);
+    }
+
+    .user-chip:hover {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .18s;
+      white-space: nowrap;
+    }
+
+    .sidebar:hover .user-info {
+      opacity: 1;
+    }
+
+    .user-name {
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .user-level {
+      color: rgba(255, 255, 255, .38);
+      font-size: .72rem;
+      margin-top: .1rem;
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .3);
+      cursor: pointer;
+      font-family: 'Lexend';
+      font-size: .8rem;
+      padding: .55rem .5rem;
+      border-radius: 10px;
+      transition: var(--trans);
+      width: 100%;
+      margin-top: .4rem;
+      white-space: nowrap;
+      justify-content: center;
+    }
+
+    .sidebar:hover .btn-logout {
+      justify-content: flex-start;
+    }
+
+    .btn-logout:hover {
+      color: rgba(255, 255, 255, .65);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .btn-logout-text {
+      opacity: 0;
+      transition: opacity .18s;
+    }
+
+    .sidebar:hover .btn-logout-text {
+      opacity: 1;
+    }
+
+    /* ══ MAIN ══ */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ══ TOP BAR ══ */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .9rem 1.75rem;
+      background: var(--white);
+      border-bottom: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .session-info {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+    }
+
+    /* Tutor avatar animado */
+    .tutor-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--navy);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ta-node {
+      animation: taPulse 2s ease-in-out infinite;
+    }
+
+    .ta-node:nth-child(2) {
+      animation-delay: .3s;
+    }
+
+    .ta-node:nth-child(3) {
+      animation-delay: .6s;
+    }
+
+    .ta-node:nth-child(4) {
+      animation-delay: .9s;
+    }
+
+    .ta-node:nth-child(5) {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes taPulse {
+
+      0%,
+      100% {
+        opacity: .35;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .session-name {
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: var(--navy);
+    }
+
+    .session-status {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .72rem;
+      color: var(--success);
+      margin-top: .1rem;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: livePulse 2s infinite;
+    }
+
+    @keyframes livePulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: .5;
+        transform: scale(.8);
+      }
+    }
+
+    .session-timer {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--slate);
+      background: rgba(11, 31, 58, .05);
+      border: 1px solid var(--border);
+      padding: .3rem .75rem;
+      border-radius: 99px;
+      letter-spacing: .04em;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: .55rem;
+      align-items: center;
+    }
+
+    .btn-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .5rem 1rem;
+      border-radius: 9px;
+      font-family: 'Lexend';
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--trans);
+      border: none;
+    }
+
+    .btn-bar .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    .btn-mic {
+      background: rgba(14, 207, 177, .1);
+      color: var(--navy);
+      border: 1px solid rgba(14, 207, 177, .25);
+    }
+
+    .btn-mic:hover {
+      background: rgba(14, 207, 177, .18);
+    }
+
+    .btn-mic.recording {
+      background: rgba(226, 75, 74, .1);
+      color: var(--error);
+      border-color: rgba(226, 75, 74, .3);
+      animation: recBlink 1.2s infinite;
+    }
+
+    @keyframes recBlink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .55;
+      }
+    }
+
+    .btn-end {
+      background: rgba(226, 75, 74, .08);
+      color: var(--error);
+      border: 1px solid rgba(226, 75, 74, .2);
+    }
+
+    .btn-end:hover {
+      background: rgba(226, 75, 74, .14);
+    }
+
+    /* ══ CHAT AREA ══ */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--paper);
+      scroll-behavior: smooth;
+    }
+
+    .chat-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-area::-webkit-scrollbar-thumb {
+      background: rgba(11, 31, 58, .12);
+      border-radius: 99px;
+    }
+
+    .date-sep {
+      text-align: center;
+      font-size: .72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+    }
+
+    .date-sep::before,
+    .date-sep::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .sys-pill {
+      align-self: center;
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--slate);
+      background: rgba(51, 65, 85, .07);
+      border: 1px solid rgba(51, 65, 85, .1);
+      border-radius: 99px;
+      padding: .28rem 1rem;
+    }
+
+    /* Messages */
+    .msg {
+      display: flex;
+      gap: .7rem;
+      max-width: 76%;
+      animation: msgIn .22s ease;
+    }
+
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg.ia {
+      align-self: flex-start;
+    }
+
+    .msg.alumno {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: .2rem;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .msg.ia .msg-av {
+      background: var(--navy);
+    }
+
+    .msg.alumno .msg-av {
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      color: var(--navy);
+    }
+
+    .msg-col {
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      min-width: 0;
+    }
+
+    .msg-meta {
+      font-size: .67rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .msg.alumno .msg-meta {
+      text-align: right;
+    }
+
+    .bubble {
+      padding: .85rem 1.1rem;
+      border-radius: 16px;
+      font-size: .88rem;
+      line-height: 1.7;
+    }
+
+    .msg.ia .bubble {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--navy);
+    }
+
+    .msg.alumno .bubble {
+      background: var(--navy);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    /* Correction card */
+    .correction-card {
+      margin-top: .85rem;
+      padding: .9rem 1rem;
+      background: rgba(14, 207, 177, .04);
+      border: 1.5px solid rgba(14, 207, 177, .2);
+      border-radius: 12px;
+    }
+
+    .correction-head {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--teal);
+      margin-bottom: .65rem;
+    }
+
+    .correction-head .material-symbols-outlined {
+      font-size: 14px;
+      color: var(--teal);
+    }
+
+    .c-row {
+      display: flex;
+      align-items: flex-start;
+      gap: .5rem;
+      margin-bottom: .4rem;
+    }
+
+    .c-pill {
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .2rem .65rem;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .c-wrong {
+      background: rgba(226, 75, 74, .1);
+      color: var(--error);
+    }
+
+    .c-right {
+      background: rgba(29, 158, 117, .1);
+      color: var(--success);
+    }
+
+    .c-exp {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: .4rem;
+    }
+
+    /* Typing indicator */
+    .typing-wrap {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      animation: msgIn .22s ease;
+    }
+
+    .typing-bubble {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      padding: .75rem 1rem;
+      display: flex;
+      gap: .35rem;
+      align-items: center;
+    }
+
+    .t-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .t-dot:nth-child(1) {
+      animation: tdot .9s 0s infinite;
+    }
+
+    .t-dot:nth-child(2) {
+      animation: tdot .9s .2s infinite;
+    }
+
+    .t-dot:nth-child(3) {
+      animation: tdot .9s .4s infinite;
+    }
+
+    @keyframes tdot {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: .4;
+      }
+
+      40% {
+        transform: translateY(-5px);
+        opacity: 1;
+      }
+    }
+
+    /* ══ INPUT BAR ══ */
+    .input-bar {
+      padding: 1rem 1.75rem 1.25rem;
+      background: var(--white);
+      border-top: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: .75rem;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: .65rem 1rem;
+      transition: var(--trans);
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 207, 177, .12);
+      background: var(--white);
+    }
+
+    .chat-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-family: 'Lexend';
+      font-size: .88rem;
+      color: var(--navy);
+      resize: none;
+      min-height: 22px;
+      max-height: 120px;
+      line-height: 1.6;
+    }
+
+    .chat-input::placeholder {
+      color: var(--muted);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(180deg, var(--teal) 0%, #0bb59c 100%);
+      color: var(--navy);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 0 #088e7b;
+      transition: var(--trans);
+      flex-shrink: 0;
+    }
+
+    .send-btn .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #088e7b, 0 6px 14px rgba(14, 207, 177, .3);
+    }
+
+    .send-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #088e7b;
+    }
+
+    .send-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 #088e7b;
+    }
+
+    .input-hint {
+      font-size: .7rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: .55rem;
+    }
+
+    .input-hint kbd {
+      background: rgba(11, 31, 58, .07);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .1rem .35rem;
+      font-size: .67rem;
+      font-family: 'Lexend';
+    }
+
+    /* ══ END MODAL ══ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 58, .5);
+      display: none;
+      place-items: center;
+      z-index: 999;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-overlay.visible {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 2.25rem 2rem;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      animation: modalIn .25s ease;
+      box-shadow: 0 24px 60px rgba(11, 31, 58, .18);
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.94);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-trophy {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(245, 166, 35, .12);
+      border: 2px solid rgba(245, 166, 35, .3);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      margin: 0 auto 1.1rem;
+    }
+
+    .modal h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .5rem;
+    }
+
+    .modal-sub {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-row {
+      display: flex;
+      gap: .75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .score-card {
+      flex: 1;
+      padding: 1rem .75rem;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .25rem;
+    }
+
+    .score-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -.03em;
+    }
+
+    .score-card:nth-child(2) .score-val {
+      color: var(--teal);
+    }
+
+    .score-lbl {
+      font-size: .67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: .65rem;
+    }
+
+    .btn-modal-ghost {
+      flex: 1;
+      padding: .75rem;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-family: 'Lexend';
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .btn-modal-ghost:hover {
+      border-color: var(--slate);
+      color: var(--navy);
+    }
+
+    .btn-modal-cta {
+      flex: 1;
+      padding: .75rem;
+      background: linear-gradient(180deg, var(--teal) 0%, #0bb59c 100%);
+      border: none;
+      border-radius: 11px;
+      font-family: 'Lexend';
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: var(--trans);
+      box-shadow: 0 3px 0 #088e7b;
+    }
+
+    .btn-modal-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #088e7b, 0 8px 16px rgba(14, 207, 177, .3);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ SIDEBAR ══ -->
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <svg class="logo-svg" width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true">
+        <line class="l-line" x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <line class="l-line" x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <circle class="l-node" cx="10" cy="8" r="5" fill="white" />
+        <circle class="l-node" cx="10" cy="19" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="10" cy="30" r="5" fill="white" />
+        <circle class="l-node" cx="21" cy="30" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="32" cy="30" r="5" fill="white" />
+      </svg>
+      <span class="logo-name">LinguaAI</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a href="03-dashboard.html" class="nav-link">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-text">Dashboard</span>
+      </a>
+      <a href="04-plan-aprendizaje.html" class="nav-link">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text">Mi plan</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Práctica</div>
+      <a href="05-tutoria-ia.html" class="nav-link active">
+        <span class="nav-icon">💬</span>
+        <span class="nav-text">Tutoría IA</span>
+      </a>
+      <a href="06-mecanografia.html" class="nav-link">
+        <span class="nav-icon">⌨️</span>
+        <span class="nav-text">Mecanografía</span>
+      </a>
+      <a href="07-lectura-pronunciacion.html" class="nav-link">
+        <span class="nav-icon">🎙️</span>
+        <span class="nav-text">Pronunciación</span>
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <a href="08-progreso-estadisticas.html" class="nav-link">
+        <span class="nav-icon">📈</span>
+        <span class="nav-text">Mi progreso</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sb-av">D</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name">David</div>
+          <div class="user-level">Intermedio B1</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <span>↩</span>
+        <span class="btn-logout-text">Cerrar sesión</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="session-info">
+        <div class="tutor-av">
+          <svg width="24" height="24" viewBox="0 0 44 44" fill="none">
+            <line x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.2)" stroke-width="2"
+              stroke-linecap="round" />
+            <line x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.2)" stroke-width="2"
+              stroke-linecap="round" />
+            <circle class="ta-node" cx="10" cy="8" r="4" fill="#0ECFB1" />
+            <circle class="ta-node" cx="10" cy="19" r="3" fill="#B5D4F4" />
+            <circle class="ta-node" cx="10" cy="30" r="4" fill="#0ECFB1" />
+            <circle class="ta-node" cx="21" cy="30" r="3" fill="#F5A623" />
+            <circle class="ta-node" cx="32" cy="30" r="4" fill="#0ECFB1" />
+          </svg>
+        </div>
+        <div>
+          <div class="session-name">Tutor IA · LinguaAI</div>
+          <div class="session-status"><span class="live-dot"></span>En sesión activa</div>
+        </div>
+      </div>
+
+      <div class="session-timer" id="session-timer">00:00</div>
+
+      <div class="top-actions">
+        <button class="btn-bar btn-mic" id="btn-mic" onclick="toggleMic()">
+          <span class="material-symbols-outlined">mic</span>Micrófono
+        </button>
+        <button class="btn-bar btn-end" onclick="showEndModal()">
+          <span class="material-symbols-outlined">stop_circle</span>Finalizar
+        </button>
+      </div>
+    </div>
+
+    <!-- CHAT AREA -->
+    <div class="chat-area" id="chat-area">
+      <div class="date-sep">Hoy · Sesión nueva</div>
+      <div class="sys-pill">Sesión iniciada · Nivel Intermedio · Conversación libre</div>
+
+      <div class="msg ia">
+        <div class="msg-av">
+          <svg width="18" height="18" viewBox="0 0 44 44" fill="none">
+            <line x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.2)" stroke-width="2"
+              stroke-linecap="round" />
+            <line x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.2)" stroke-width="2"
+              stroke-linecap="round" />
+            <circle cx="10" cy="8" r="4" fill="#0ECFB1" />
+            <circle cx="10" cy="19" r="3" fill="rgba(255,255,255,.4)" />
+            <circle cx="10" cy="30" r="4" fill="#F5A623" />
+            <circle cx="21" cy="30" r="3" fill="rgba(255,255,255,.4)" />
+            <circle cx="32" cy="30" r="4" fill="#B5D4F4" />
+          </svg>
+        </div>
+        <div class="msg-col">
+          <span class="msg-meta">Tutor IA · ahora</span>
+          <div class="bubble">
+            Hello, David! Great to see you today.<br><br>
+            Let's have a conversation to practice your English. I'll correct any mistakes gently as we go.<br><br>
+            To start — <strong>can you tell me about something interesting you did recently?</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT BAR -->
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea class="chat-input" id="chat-input" placeholder="Escribe tu respuesta en inglés…" rows="1"
+          onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled title="Enviar">
+          <span class="material-symbols-outlined">send</span>
+        </button>
+      </div>
+      <p class="input-hint">
+        <kbd>Enter</kbd> para enviar &nbsp;·&nbsp; <kbd>Shift + Enter</kbd> para nueva línea
+      </p>
+    </div>
+  </main>
+
+  <!-- ══ END MODAL ══ -->
+  <div class="modal-overlay" id="end-modal">
+    <div class="modal">
+      <div class="modal-trophy">🏆</div>
+      <h2>¡Sesión completada!</h2>
+      <p class="modal-sub">Tu sesión ha sido guardada. Aquí está tu resumen de hoy:</p>
+      <div class="score-row">
+        <div class="score-card">
+          <span class="score-val" id="modal-duration">0m</span>
+          <span class="score-lbl">Duración</span>
+        </div>
+        <div class="score-card">
+          <span class="score-val" id="modal-messages">0</span>
+          <span class="score-lbl">Intercambios</span>
+        </div>
+        <div class="score-card">
+          <span class="score-val" id="modal-score">—</span>
+          <span class="score-lbl">Desempeño</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-ghost" onclick="closeEndModal()">Seguir practicando</button>
+        <button class="btn-modal-cta" onclick="window.location.href='03-dashboard.html'">Ir al dashboard →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── SESSION STATE ── */
+    let sessionStart = null;
+    let messageCount = 0;
+
+    const session = {
+      startTime: Date.now(), messageCount: 0,
+      isWaiting: false, timerInterval: null, micActive: false,
+    };
+
+    function getToken() { return localStorage.getItem('linguaai_token'); }
+
+    /* ── TIMER ── */
+    function startTimer() {
+      session.timerInterval = setInterval(() => {
+        const s = Math.floor((Date.now() - session.startTime) / 1000);
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        document.getElementById('session-timer').textContent = `${m}:${ss}`;
+      }, 1000);
+    }
+
+    /* ── INIT ── */
+    async function init() {
+      if (!getToken()) { window.location.href = '01-login-registro.html'; return; }
+      loadUser();
+      await initSession();
+      startTimer();
+    }
+
+    function loadUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+        const nombre = u.nombre || 'Estudiante';
+        document.getElementById('sb-name').textContent = nombre;
+        const ini = nombre.charAt(0).toUpperCase();
+        document.getElementById('sb-av').textContent = ini;
+      } catch(_) {}
+    }
+
+    async function initSession() {
+      try {
+        const user = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+        const nivel = user.nivel || 'Principiante';
+        const res = await fetch(`/api/ia/saludo?nivel=${encodeURIComponent(nivel)}`, {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          // Update the greeting bubble in the chat area
+          const greetingBubble = document.querySelector('#chat-area .msg.ia .bubble');
+          if (greetingBubble) {
+            greetingBubble.innerHTML = data.saludo;
+          } else {
+            addMsg('ia', data.saludo);
+          }
+        }
+      } catch (err) {
+        console.error('Error getting greeting:', err);
+      }
+      sessionStart = Date.now();
+    }
+
+    /* ── SEND ── */
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text || session.isWaiting) return;
+
+      input.value = ''; autoResize(input);
+      document.getElementById('send-btn').disabled = true;
+      session.isWaiting = true; session.messageCount++; messageCount++;
+
+      addMsg('alumno', text);
+      showTyping();
+
+      try {
+        const res = await fetch('/api/ia/tutoria', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({ mensaje: text })
+        });
+        hideTyping();
+        if (!res.ok) throw new Error('Error en la respuesta');
+        const data = await res.json();
+
+        const correcciones = (data.correcciones || []).map(c => ({
+          orig: c.fragmentoOriginal || c.orig || '',
+          sug: c.sugerencia || c.sug || '',
+          exp: c.explicacion || c.exp || ''
+        }));
+        addMsg('ia', data.contenido, correcciones);
+      } catch (err) {
+        hideTyping();
+        addMsg('ia', 'Lo siento, hubo un error de conexión. Intenta de nuevo.');
+      } finally {
+        session.isWaiting = false;
+        document.getElementById('send-btn').disabled = false;
+        document.getElementById('chat-input').focus();
+      }
+    }
+
+    /* ── DOM HELPERS ── */
+    function iaAvatarSVG() {
+      return `<svg width="18" height="18" viewBox="0 0 44 44" fill="none">
+      <line x1="10" y1="8"  x2="10" y2="30" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="10" cy="8"  r="4" fill="#0ECFB1"/>
+      <circle cx="10" cy="19" r="3" fill="rgba(255,255,255,.4)"/>
+      <circle cx="10" cy="30" r="4" fill="#F5A623"/>
+      <circle cx="21" cy="30" r="3" fill="rgba(255,255,255,.4)"/>
+      <circle cx="32" cy="30" r="4" fill="#B5D4F4"/>
+    </svg>`;
+    }
+
+    function addMsg(role, text, corrections = []) {
+      const area = document.getElementById('chat-area');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      const now = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      const meta = role === 'ia' ? `Tutor IA · ${now}` : `Tú · ${now}`;
+      const av = role === 'ia' ? iaAvatarSVG() : (document.getElementById('sb-av')?.textContent || 'D');
+
+      let corrHTML = '';
+      if (corrections.length) {
+        corrHTML = `<div class="correction-card">
+        <div class="correction-head"><span class="material-symbols-outlined">auto_fix_high</span>Corrección gramatical</div>
+        ${corrections.map(c => `
+          <div class="c-row"><span class="c-pill c-wrong">✗ ${c.orig}</span></div>
+          <div class="c-row"><span class="c-pill c-right">✓ ${c.sug}</span></div>
+          <p class="c-exp">${c.exp}</p>
+        `).join('')}
+      </div>`;
+      }
+
+      div.innerHTML = `
+      <div class="msg-av">${av}</div>
+      <div class="msg-col">
+        <span class="msg-meta">${meta}</span>
+        <div class="bubble">${text.replace(/\n/g, '<br>')}${corrHTML}</div>
+      </div>`;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function addSysMsg(text) {
+      const div = document.createElement('div');
+      div.className = 'sys-pill'; div.textContent = text;
+      document.getElementById('chat-area').appendChild(div);
+    }
+
+    let typingEl = null;
+    function showTyping() {
+      const area = document.getElementById('chat-area');
+      typingEl = document.createElement('div');
+      typingEl.className = 'typing-wrap'; typingEl.id = 'typing-el';
+      typingEl.innerHTML = `
+      <div class="msg-av" style="background:var(--navy);border-radius:10px;">${iaAvatarSVG()}</div>
+      <div class="typing-bubble">
+        <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+      </div>`;
+      area.appendChild(typingEl);
+      area.scrollTop = area.scrollHeight;
+    }
+    function hideTyping() { document.getElementById('typing-el')?.remove(); }
+
+    /* ── INPUT ── */
+    document.getElementById('chat-input').addEventListener('input', function () {
+      document.getElementById('send-btn').disabled = !this.value.trim();
+    });
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    /* ── MIC ── */
+    function toggleMic() {
+      session.micActive = !session.micActive;
+      const btn = document.getElementById('btn-mic');
+      btn.classList.toggle('recording', session.micActive);
+      btn.innerHTML = session.micActive
+        ? `<span class="material-symbols-outlined">fiber_manual_record</span>Grabando…`
+        : `<span class="material-symbols-outlined">mic</span>Micrófono`;
+    }
+
+    /* ── END MODAL ── */
+    async function showEndModal() {
+      clearInterval(session.timerInterval);
+      const duration = Math.round((Date.now() - session.startTime) / 1000);
+      const score = Math.min(60 + session.messageCount * 5, 100);
+
+      const mins = Math.floor(duration / 60);
+      const secs = duration % 60;
+      document.getElementById('modal-duration').textContent = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+      document.getElementById('modal-messages').textContent = session.messageCount;
+      document.getElementById('modal-score').textContent = score + '%';
+      document.getElementById('end-modal').classList.add('visible');
+
+      // Save session to API
+      try {
+        await fetch('/api/sesiones', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({
+            modulo: 'tutoria',
+            duracion_seg: duration,
+            puntaje: score,
+            num_intercambios: session.messageCount
+          })
+        });
+      } catch (err) {
+        console.error('Error saving session:', err);
+      }
+    }
+    function closeEndModal() {
+      document.getElementById('end-modal').classList.remove('visible');
+      startTimer();
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+      } catch (_) {}
+      localStorage.removeItem('linguaai_token');
+      localStorage.removeItem('linguaai_user');
+      window.location.href = '01-login-registro.html';
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

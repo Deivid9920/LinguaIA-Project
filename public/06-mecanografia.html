@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>LinguaAI — Mecanografía</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --teal: #0ECFB1;
+      --amber: #F5A623;
+      --ice: #B5D4F4;
+      --success: #1D9E75;
+      --error: #E24B4A;
+      --slate: #334155;
+      --white: #FFFFFF;
+      --paper: #F4F7FF;
+      --border: rgba(11, 31, 58, .09);
+      --muted: rgba(11, 31, 58, .42);
+      --sidebar-w: 72px;
+      --trans: all .2s cubic-bezier(.4, 0, .2, 1);
+      --radius: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Lexend', sans-serif;
+      background: var(--paper);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1.25rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 200;
+      transition: width .28s cubic-bezier(.4, 0, .2, 1);
+      overflow: hidden
+    }
+
+    .sidebar:hover {
+      width: 240px;
+      align-items: flex-start;
+      padding: 1.5rem 1rem 1.25rem
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: 2.5rem;
+      padding: 0 .25rem;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center
+    }
+
+    .sidebar:hover .sidebar-logo {
+      justify-content: flex-start;
+      padding: 0 .5rem
+    }
+
+    .logo-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+      opacity: 0;
+      transition: opacity .2s .05s;
+      white-space: nowrap
+    }
+
+    .sidebar:hover .logo-name {
+      opacity: 1
+    }
+
+    .nav-section {
+      width: 100%;
+      margin-bottom: 1.5rem
+    }
+
+    .nav-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .28);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .5rem;
+      padding: 0 .75rem;
+      white-space: nowrap;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity .18s, height .18s
+    }
+
+    .sidebar:hover .nav-label {
+      opacity: 1;
+      height: 1.4rem
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .72rem;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, .5);
+      font-size: .875rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: .15rem;
+      transition: var(--trans);
+      cursor: pointer;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center
+    }
+
+    .sidebar:hover .nav-link {
+      justify-content: flex-start
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .nav-link.active {
+      color: var(--navy);
+      background: var(--teal)
+    }
+
+    .nav-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center
+    }
+
+    .nav-text {
+      opacity: 0;
+      transition: opacity .18s .04s;
+      overflow: hidden
+    }
+
+    .sidebar:hover .nav-text {
+      opacity: 1
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      width: 100%;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .sidebar:hover .sidebar-footer {
+      align-items: flex-start
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem;
+      border-radius: 12px;
+      width: 100%
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0
+    }
+
+    .user-info {
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .18s;
+      white-space: nowrap
+    }
+
+    .sidebar:hover .user-info {
+      opacity: 1
+    }
+
+    .user-name {
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600
+    }
+
+    .user-level {
+      color: rgba(255, 255, 255, .38);
+      font-size: .72rem;
+      margin-top: .1rem
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 2rem 2.5rem;
+      min-width: 0
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem
+    }
+
+    .page-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -.025em
+    }
+
+    .page-header h1 em {
+      font-style: normal;
+      color: var(--teal)
+    }
+
+    .page-header p {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: .2rem;
+      font-weight: 400
+    }
+
+    /* SCREENS */
+    .screen {
+      display: none;
+      max-width: 860px;
+      margin: 0 auto
+    }
+
+    .screen.active {
+      display: block
+    }
+
+    /* SETUP */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+      margin-bottom: 1.25rem
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border)
+    }
+
+    .card-title {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      margin-bottom: 1.1rem
+    }
+
+    /* Topics */
+    .topic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem
+    }
+
+    .topic-pill {
+      padding: .4rem .95rem;
+      border-radius: 99px;
+      border: 1.5px solid var(--border);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--trans);
+      background: #fff;
+      color: var(--muted);
+      font-family: 'Lexend', sans-serif
+    }
+
+    .topic-pill.sel {
+      border-color: var(--teal);
+      background: rgba(14, 207, 177, .1);
+      color: #0aa890
+    }
+
+    .topic-pill:hover {
+      border-color: var(--teal);
+      color: #0aa890
+    }
+
+    /* Levels */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .65rem
+    }
+
+    .level-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: var(--trans);
+      text-align: center;
+      background: #fff
+    }
+
+    .level-card:hover {
+      border-color: var(--teal)
+    }
+
+    .level-card.sel {
+      border-color: var(--teal);
+      background: rgba(14, 207, 177, .06)
+    }
+
+    .level-icon {
+      font-size: 1.4rem;
+      margin-bottom: .3rem
+    }
+
+    .level-name {
+      font-weight: 700;
+      font-size: .85rem;
+      color: var(--navy)
+    }
+
+    .level-desc {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: .15rem
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: .95rem;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Lexend', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--trans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .75rem;
+      letter-spacing: -.01em
+    }
+
+    .btn-start:hover {
+      background: #0d2d54;
+      transform: translateY(-1px)
+    }
+
+    .btn-start:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+      flex-shrink: 0
+    }
+
+    .loading .spinner {
+      display: block
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* EXERCISE */
+    .metrics-bar {
+      display: flex;
+      gap: 0;
+      background: var(--white);
+      border-radius: var(--radius);
+      margin-bottom: 1.1rem;
+      border: 1.5px solid var(--border);
+      overflow: hidden
+    }
+
+    .metric {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .15rem;
+      padding: .9rem .5rem;
+      border-right: 1px solid var(--border)
+    }
+
+    .metric:last-child {
+      border-right: none;
+      flex: 2;
+      align-items: stretch;
+      padding: 1rem 1.25rem
+    }
+
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -.03em;
+      line-height: 1
+    }
+
+    .metric-value.good {
+      color: var(--success)
+    }
+
+    .metric-value.warn {
+      color: var(--amber)
+    }
+
+    .metric-label {
+      font-size: .62rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-top: .15rem
+    }
+
+    .prog-label {
+      font-size: .62rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: .5rem;
+      display: flex;
+      justify-content: space-between
+    }
+
+    .prog-track {
+      height: 7px;
+      background: var(--paper);
+      border-radius: 99px;
+      overflow: hidden
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #0bb59c);
+      border-radius: 99px;
+      transition: width .3s ease;
+      width: 0%
+    }
+
+    .text-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.1rem;
+      border: 1.5px solid var(--border)
+    }
+
+    .text-card-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      margin-bottom: 1rem
+    }
+
+    .typing-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      line-height: 2.1;
+      letter-spacing: .01em;
+      color: rgba(11, 31, 58, .28);
+      word-break: break-word;
+      user-select: none
+    }
+
+    .char-correct {
+      color: var(--success)
+    }
+
+    .char-wrong {
+      color: var(--error);
+      text-decoration: underline;
+      background: rgba(226, 75, 74, .08)
+    }
+
+    .char-cursor {
+      position: relative
+    }
+
+    .char-cursor::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: .1em;
+      width: 2px;
+      height: 1.15em;
+      background: var(--navy);
+      animation: caret .8s infinite
+    }
+
+    @keyframes caret {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0
+      }
+    }
+
+    .input-area {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.4rem 2rem;
+      border: 1.5px solid var(--border)
+    }
+
+    .input-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: .65rem
+    }
+
+    .typing-input {
+      width: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: .85rem 1rem;
+      background: var(--paper);
+      color: var(--navy);
+      outline: none;
+      transition: var(--trans);
+      resize: none;
+      min-height: 72px;
+      font-family: 'Lexend', sans-serif
+    }
+
+    .typing-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 207, 177, .12)
+    }
+
+    .typing-input:disabled {
+      cursor: not-allowed;
+      opacity: .45
+    }
+
+    .ex-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: .9rem
+    }
+
+    .btn-ghost {
+      padding: .65rem 1.1rem;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Lexend', sans-serif;
+      font-size: .82rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans);
+      font-weight: 500
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--slate);
+      color: var(--navy)
+    }
+
+    .btn-primary {
+      padding: .7rem 1.4rem;
+      background: var(--teal);
+      color: var(--navy);
+      border: none;
+      border-radius: 12px;
+      font-family: 'Lexend', sans-serif;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .btn-primary:hover {
+      background: #0bb59c
+    }
+
+    /* RESULTS */
+    .results-wrap {
+      max-width: 600px;
+      margin: 0 auto
+    }
+
+    .results-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2.5rem;
+      text-align: center;
+      border: 1.5px solid var(--border)
+    }
+
+    .results-emoji {
+      font-size: 3rem;
+      margin-bottom: .65rem
+    }
+
+    .results-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      margin-bottom: .35rem
+    }
+
+    .results-sub {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-bottom: 2rem
+    }
+
+    .results-metrics {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      margin-bottom: 2rem
+    }
+
+    .r-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .25rem
+    }
+
+    .r-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: -.04em;
+      line-height: 1
+    }
+
+    .r-label {
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em
+    }
+
+    .error-box {
+      text-align: left;
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.75rem
+    }
+
+    .error-box h4 {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: .75rem
+    }
+
+    .error-item {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      font-size: .83rem;
+      margin-bottom: .45rem;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .err-exp {
+      color: var(--error)
+    }
+
+    .err-got {
+      color: var(--success)
+    }
+
+    .err-pos {
+      font-size: .72rem;
+      color: var(--muted);
+      font-family: 'Lexend', sans-serif
+    }
+
+    .results-actions {
+      display: flex;
+      gap: .75rem;
+      justify-content: center
+    }
+
+    .btn-outline {
+      padding: .8rem 1.35rem;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Lexend', sans-serif;
+      font-size: .88rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans);
+      font-weight: 500
+    }
+
+    .btn-outline:hover {
+      border-color: var(--slate);
+      color: var(--navy)
+    }
+
+    .btn-fill {
+      padding: .8rem 1.6rem;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Lexend', sans-serif;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--trans)
+    }
+
+    .btn-fill:hover {
+      background: #0d2d54
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .screen.active>* {
+      animation: fadeUp .3s ease both
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="10" cy="8" r="5" fill="white" />
+        <circle cx="10" cy="19" r="4" fill="rgba(255,255,255,.55)" />
+        <circle cx="10" cy="30" r="5" fill="white" />
+        <circle cx="21" cy="30" r="4" fill="rgba(255,255,255,.55)" />
+        <circle cx="32" cy="30" r="5" fill="white" />
+      </svg>
+      <span class="logo-name">LinguaAI</span>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a href="03-dashboard.html" class="nav-link"><span class="nav-icon">🏠</span><span
+          class="nav-text">Dashboard</span></a>
+      <a href="04-plan-aprendizaje.html" class="nav-link"><span class="nav-icon">📋</span><span class="nav-text">Mi
+          plan</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Práctica</div>
+      <a href="05-tutoria-ia.html" class="nav-link"><span class="nav-icon">💬</span><span class="nav-text">Tutoría
+          IA</span></a>
+      <a href="06-mecanografia.html" class="nav-link active"><span class="nav-icon">⌨️</span><span
+          class="nav-text">Mecanografía</span></a>
+      <a href="07-lectura-pronunciacion.html" class="nav-link"><span class="nav-icon">🎙️</span><span
+          class="nav-text">Pronunciación</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <a href="08-progreso-estadisticas.html" class="nav-link"><span class="nav-icon">📈</span><span class="nav-text">Mi
+          progreso</span></a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sb-av">D</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name">David</div>
+          <div class="user-level">Intermedio B1</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()" style="display:flex;align-items:center;gap:.6rem;background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-family:'Lexend';font-size:.8rem;padding:.55rem .5rem;border-radius:10px;width:100%;margin-top:.4rem;white-space:nowrap;justify-content:center;">
+        <span>↩</span>
+        <span class="btn-logout-text" style="opacity:0;transition:opacity .18s;">Cerrar sesión</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Meca<em>nografía</em></h1>
+        <p>Practica escritura en inglés y mide tu velocidad y precisión.</p>
+      </div>
+    </div>
+
+    <!-- SETUP -->
+    <div class="screen active" id="s-setup">
+      <div class="setup-grid">
+        <div class="card">
+          <div class="card-title">Tema</div>
+          <div class="topic-grid">
+            <div class="topic-pill sel" data-topic="general" onclick="selTopic(this)">📰 General</div>
+            <div class="topic-pill" data-topic="ciencia" onclick="selTopic(this)">🔬 Ciencia</div>
+            <div class="topic-pill" data-topic="tecnologia" onclick="selTopic(this)">💻 Tecnología</div>
+            <div class="topic-pill" data-topic="viajes" onclick="selTopic(this)">✈️ Viajes</div>
+            <div class="topic-pill" data-topic="cultura" onclick="selTopic(this)">🎭 Cultura</div>
+            <div class="topic-pill" data-topic="negocios" onclick="selTopic(this)">💼 Negocios</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Nivel de dificultad</div>
+          <div class="level-grid">
+            <div class="level-card" data-level="principiante" onclick="selLevel(this)">
+              <div class="level-icon">🌱</div>
+              <div class="level-name">Principiante</div>
+              <div class="level-desc">~50 palabras</div>
+            </div>
+            <div class="level-card sel" data-level="intermedio" onclick="selLevel(this)">
+              <div class="level-icon">📈</div>
+              <div class="level-name">Intermedio</div>
+              <div class="level-desc">~100 palabras</div>
+            </div>
+            <div class="level-card" data-level="avanzado" onclick="selLevel(this)">
+              <div class="level-icon">🏆</div>
+              <div class="level-name">Avanzado</div>
+              <div class="level-desc">~150 palabras</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-start" id="btn-start" onclick="startEx()">
+        <div class="spinner"></div>
+        <span id="btn-txt">⌨️ &nbsp;Generar ejercicio</span>
+      </button>
+    </div>
+
+    <!-- EXERCISE -->
+    <div class="screen" id="s-exercise">
+      <div class="metrics-bar">
+        <div class="metric">
+          <span class="metric-value" id="wpm-val">0</span>
+          <span class="metric-label">WPM</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value" id="acc-val">100%</span>
+          <span class="metric-label">Precisión</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value" id="timer-val">0:00</span>
+          <span class="metric-label">Tiempo</span>
+        </div>
+        <div class="metric">
+          <div class="prog-label">
+            <span>Progreso</span>
+            <span id="prog-pct">0%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="prog-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-card">
+        <div class="text-card-label">Texto a transcribir</div>
+        <div class="typing-text" id="typing-display"></div>
+      </div>
+
+      <div class="input-area">
+        <label class="input-label" for="typing-input">Tu escritura</label>
+        <textarea class="typing-input" id="typing-input" placeholder="Haz clic aquí y comienza a escribir…"
+          oninput="handleTyping(event)" disabled autocomplete="off" spellcheck="false"></textarea>
+        <div class="ex-actions">
+          <button class="btn-ghost" onclick="goSetup()">← Nuevo ejercicio</button>
+          <button class="btn-primary" onclick="finishEx()">Finalizar y ver resultados →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="screen" id="s-results">
+      <div class="results-wrap">
+        <div class="results-card">
+          <div class="results-emoji" id="r-emoji">⭐</div>
+          <h2 class="results-title" id="r-title">¡Ejercicio completado!</h2>
+          <p class="results-sub" id="r-sub">Aquí están tus métricas de esta sesión</p>
+          <div class="results-metrics">
+            <div class="r-metric"><span class="r-val" id="r-wpm">0</span><span class="r-label">WPM</span></div>
+            <div class="r-metric"><span class="r-val" id="r-acc">0%</span><span class="r-label">Precisión</span></div>
+            <div class="r-metric"><span class="r-val" id="r-time">0s</span><span class="r-label">Duración</span></div>
+          </div>
+          <div class="error-box" id="error-box">
+            <h4>Errores cometidos</h4>
+            <div id="error-items"></div>
+          </div>
+          <div class="results-actions">
+            <button class="btn-outline" onclick="window.location.href='03-dashboard.html'">← Dashboard</button>
+            <button class="btn-fill" onclick="goSetup()">⌨️ &nbsp;Nuevo ejercicio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TEXTS = {
+      principiante: "The cat sat on the mat. It was a sunny day. The bird sang in the tree. A dog ran in the park. The sky was blue and clear.",
+      intermedio: "Every morning begins with a choice. You can either greet the day with enthusiasm, or let it pass without intention. The people who achieve great things are not necessarily more talented — they are simply more deliberate about how they spend their time.",
+      avanzado: "The proliferation of artificial intelligence technologies has fundamentally altered the landscape of modern education. Adaptive learning systems, once considered futuristic, are now capable of identifying individual cognitive patterns and tailoring instructional sequences accordingly. This paradigm shift challenges traditional pedagogical assumptions and demands a reimagining of the educator's role in a technologically mediated learning environment."
+    };
+
+    const st = { text: '', input: '', startTime: null, timerInt: null, wpmInt: null, topic: 'general', level: 'intermedio', errors: [], elapsed: 0, wpm: 0, accuracy: 0 };
+
+    function getToken() { return localStorage.getItem('linguaai_token'); }
+
+    function checkAuth() {
+      if (!getToken()) { window.location.href = '01-login-registro.html'; return false; }
+      return true;
+    }
+
+    function loadUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+        const nombre = u.nombre || 'Estudiante';
+        document.getElementById('sb-name').textContent = nombre;
+        document.getElementById('sb-av').textContent = nombre.charAt(0).toUpperCase();
+      } catch(_) {}
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+      } catch (_) {}
+      localStorage.removeItem('linguaai_token');
+      localStorage.removeItem('linguaai_user');
+      window.location.href = '01-login-registro.html';
+    }
+
+    // Init
+    if (checkAuth()) { loadUser(); }
+
+    function show(id) { ['s-setup', 's-exercise', 's-results'].forEach(s => document.getElementById(s).classList.remove('active')); document.getElementById(id).classList.add('active') }
+
+    function selTopic(el) { document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('sel')); el.classList.add('sel'); st.topic = el.dataset.topic }
+    function selLevel(el) { document.querySelectorAll('.level-card').forEach(c => c.classList.remove('sel')); el.classList.add('sel'); st.level = el.dataset.level }
+
+    async function startEx() {
+      if (!checkAuth()) return;
+      const btn = document.getElementById('btn-start');
+      btn.disabled = true; btn.classList.add('loading');
+      document.getElementById('btn-txt').textContent = 'Generando texto…';
+
+      try {
+        const res = await fetch('/api/ia/mecanografia', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({ nivel: st.level, tema: st.topic })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          st.text = data.texto;
+        } else {
+          st.text = TEXTS[st.level];
+        }
+      } catch (err) {
+        st.text = TEXTS[st.level];
+      }
+
+      st.input = ''; st.errors = []; st.startTime = null;
+      clearInterval(st.timerInt); clearInterval(st.wpmInt);
+      document.getElementById('wpm-val').textContent = '0';
+      document.getElementById('acc-val').textContent = '100%';
+      document.getElementById('timer-val').textContent = '0:00';
+      document.getElementById('prog-fill').style.width = '0%';
+      document.getElementById('prog-pct').textContent = '0%';
+      document.getElementById('acc-val').className = 'metric-value';
+      const inp = document.getElementById('typing-input');
+      inp.value = ''; inp.disabled = false;
+      renderText();
+      show('s-exercise');
+      inp.focus();
+      btn.disabled = false; btn.classList.remove('loading');
+      document.getElementById('btn-txt').innerHTML = '⌨️ &nbsp;Generar ejercicio';
+    }
+
+    function renderText() {
+      const d = document.getElementById('typing-display');
+      d.innerHTML = st.text.split('').map((ch, i) => {
+        const c = i < st.input.length ? (ch === st.input[i] ? 'char-correct' : 'char-wrong') : (i === st.input.length ? 'char-cursor' : '');
+        return `<span class="${c}">${ch === ' ' ? '&nbsp;' : ch}</span>`;
+      }).join('');
+    }
+
+    function handleTyping(e) {
+      const v = e.target.value;
+      if (!st.startTime && v.length > 0) { st.startTime = Date.now(); startTimers() }
+      st.input = v; renderText(); updateProg();
+      if (v.length >= st.text.length) setTimeout(finishEx, 200);
+    }
+
+    function startTimers() {
+      st.timerInt = setInterval(() => {
+        const s = Math.floor((Date.now() - st.startTime) / 1000);
+        document.getElementById('timer-val').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }, 500);
+      st.wpmInt = setInterval(() => {
+        if (!st.startTime) return;
+        const min = (Date.now() - st.startTime) / 60000;
+        const wpm = min > 0 ? Math.round(st.input.trim().split(/\s+/).length / min) : 0;
+        document.getElementById('wpm-val').textContent = wpm;
+        const corr = [...st.input].filter((c, i) => c === st.text[i]).length;
+        const acc = st.input.length > 0 ? Math.round((corr / st.input.length) * 100) : 100;
+        const el = document.getElementById('acc-val');
+        el.textContent = acc + '%';
+        el.className = 'metric-value' + (acc >= 90 ? ' good' : acc >= 70 ? ' warn' : '');
+      }, 500);
+    }
+
+    function updateProg() {
+      const pct = Math.min(Math.round((st.input.length / st.text.length) * 100), 100);
+      document.getElementById('prog-fill').style.width = pct + '%';
+      document.getElementById('prog-pct').textContent = pct + '%';
+    }
+
+    async function finishEx() {
+      clearInterval(st.timerInt); clearInterval(st.wpmInt);
+      document.getElementById('typing-input').disabled = true;
+      const elapsed = st.startTime ? Math.floor((Date.now() - st.startTime) / 1000) : 0;
+      const wpm = elapsed > 0 ? Math.round(st.input.trim().split(/\s+/).length / (elapsed / 60)) : 0;
+      const corr = [...st.input].filter((c, i) => c === st.text[i]).length;
+      const acc = st.input.length > 0 ? Math.round((corr / st.input.length) * 100) : 100;
+      const errs = [];[...st.input].forEach((c, i) => { if (c !== st.text[i]) errs.push({ pos: i, exp: st.text[i], got: c }) });
+
+      st.elapsed = elapsed; st.wpm = wpm; st.accuracy = acc;
+
+      document.getElementById('r-wpm').textContent = wpm;
+      document.getElementById('r-acc').textContent = acc + '%';
+      document.getElementById('r-time').textContent = elapsed + 's';
+      document.getElementById('r-emoji').textContent = acc >= 90 ? '🏆' : acc >= 70 ? '⭐' : '💪';
+      document.getElementById('r-title').textContent = acc >= 90 ? '¡Excelente precisión!' : acc >= 70 ? '¡Buen trabajo!' : '¡Sigue practicando!';
+      document.getElementById('r-sub').textContent = `${wpm} WPM · ${acc}% de precisión · ${elapsed}s`;
+      const ei = document.getElementById('error-items');
+      if (errs.length === 0) {
+        ei.innerHTML = '<span style="color:var(--success);font-size:.85rem;font-weight:600">Sin errores — ¡perfecto! 🎉</span>';
+      } else {
+        ei.innerHTML = errs.slice(0, 6).map(e => `<div class="error-item"><span class="err-exp">"${e.exp}"</span><span style="color:var(--muted)">→</span><span class="err-got">"${e.got}"</span><span class="err-pos">pos. ${e.pos}</span></div>`).join('') + (errs.length > 6 ? `<p style="font-size:.75rem;color:var(--muted);margin-top:.5rem">+${errs.length - 6} más…</p>` : '');
+      }
+      show('s-results');
+
+      // Save session
+      try {
+        await fetch('/api/sesiones', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({
+            modulo: 'mecanografia',
+            duracion_seg: elapsed,
+            puntaje: acc,
+            wpm: wpm,
+            precision_pct: acc
+          })
+        });
+      } catch (err) {
+        console.error('Error saving session:', err);
+      }
+    }
+
+    function goSetup() {
+      clearInterval(st.timerInt); clearInterval(st.wpmInt);
+      document.getElementById('typing-input').value = '';
+      st.input = ''; st.startTime = null;
+      show('s-setup');
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaAI — Mi Progreso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --teal: #0ECFB1;
+      --amber: #F5A623;
+      --ice: #B5D4F4;
+      --success: #1D9E75;
+      --error: #E24B4A;
+      --slate: #334155;
+      --white: #FFFFFF;
+      --paper: #F4F7FF;
+      --border: rgba(11, 31, 58, .09);
+      --muted: rgba(11, 31, 58, .42);
+      --sidebar-w: 72px;
+      --sidebar-expanded: 240px;
+      --trans: all .22s cubic-bezier(.4, 0, .2, 1);
+      --radius: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Lexend', sans-serif;
+      background: var(--paper);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1.25rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 200;
+      transition: width .28s cubic-bezier(.4, 0, .2, 1);
+      overflow: hidden;
+    }
+
+    .sidebar:hover {
+      width: var(--sidebar-expanded);
+      align-items: flex-start;
+      padding: 1.5rem 1rem 1.25rem;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: 2.5rem;
+      padding: 0 .25rem;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .sidebar:hover .sidebar-logo {
+      justify-content: flex-start;
+      padding: 0 .5rem;
+    }
+
+    .logo-svg .l-node {
+      transition: fill .25s ease;
+    }
+
+    .logo-svg .l-line {
+      transition: stroke .25s ease;
+    }
+
+    .logo-svg:hover .l-node:nth-child(3) {
+      fill: var(--teal);
+    }
+
+    .logo-svg:hover .l-node:nth-child(4) {
+      fill: var(--amber);
+    }
+
+    .logo-svg:hover .l-node:nth-child(5) {
+      fill: var(--ice);
+    }
+
+    .logo-svg:hover .l-node:nth-child(6) {
+      fill: var(--teal);
+    }
+
+    .logo-svg:hover .l-node:nth-child(7) {
+      fill: var(--amber);
+    }
+
+    .logo-svg:hover .l-line {
+      stroke: var(--teal);
+    }
+
+    .logo-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+      opacity: 0;
+      transition: opacity .2s .05s;
+      white-space: nowrap;
+    }
+
+    .sidebar:hover .logo-name {
+      opacity: 1;
+    }
+
+    .nav-section {
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .28);
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: .5rem;
+      padding: 0 .75rem;
+      white-space: nowrap;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity .18s, height .18s;
+    }
+
+    .sidebar:hover .nav-label {
+      opacity: 1;
+      height: 1.4rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .72rem;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, .5);
+      font-size: .875rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: .15rem;
+      transition: var(--trans);
+      cursor: pointer;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .sidebar:hover .nav-link {
+      justify-content: flex-start;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .nav-link.active {
+      color: var(--navy);
+      background: var(--teal);
+    }
+
+    .nav-link.active .nav-icon {
+      color: var(--navy);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: center;
+    }
+
+    .nav-text {
+      opacity: 0;
+      transition: opacity .18s .04s;
+      overflow: hidden;
+    }
+
+    .sidebar:hover .nav-text {
+      opacity: 1;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      width: 100%;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar:hover .sidebar-footer {
+      align-items: flex-start;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem;
+      border-radius: 12px;
+      width: 100%;
+      transition: var(--trans);
+    }
+
+    .user-chip:hover {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .18s;
+      white-space: nowrap;
+    }
+
+    .sidebar:hover .user-info {
+      opacity: 1;
+    }
+
+    .user-name {
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .user-level {
+      color: rgba(255, 255, 255, .38);
+      font-size: .72rem;
+      margin-top: .1rem;
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .3);
+      cursor: pointer;
+      font-size: .8rem;
+      font-family: 'Lexend', sans-serif;
+      padding: .55rem .5rem;
+      border-radius: 10px;
+      transition: var(--trans);
+      width: 100%;
+      margin-top: .4rem;
+      white-space: nowrap;
+      justify-content: center;
+    }
+
+    .sidebar:hover .btn-logout {
+      justify-content: flex-start;
+    }
+
+    .btn-logout:hover {
+      color: rgba(255, 255, 255, .65);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .btn-logout-text {
+      opacity: 0;
+      transition: opacity .18s;
+    }
+
+    .sidebar:hover .btn-logout-text {
+      opacity: 1;
+    }
+
+    /* ══ MAIN ══ */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 2rem;
+      min-width: 0;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .topbar-left h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.025em;
+      line-height: 1.2;
+    }
+
+    .topbar-left h1 em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .topbar-left p {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: .25rem;
+      font-weight: 400;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .topbar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--trans);
+      color: var(--navy);
+      position: relative;
+    }
+
+    .topbar-btn:hover {
+      border-color: var(--teal);
+      background: rgba(14, 207, 177, .06);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--white);
+    }
+
+    .topbar-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal), #0bb59c);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: var(--trans);
+      border: 2px solid transparent;
+    }
+
+    .topbar-avatar:hover {
+      border-color: var(--teal);
+      transform: scale(1.05);
+    }
+
+    /* FILTER TABS */
+    .filter-tabs {
+      display: flex;
+      gap: .5rem;
+    }
+
+    .filter-tab {
+      padding: .48rem 1.1rem;
+      border-radius: 99px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: 'Lexend', sans-serif;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .filter-tab.active {
+      border-color: var(--teal);
+      background: rgba(14, 207, 177, .1);
+      color: #0aa890;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--teal);
+      color: #0aa890;
+    }
+
+    /* ══ KPI ROW ══ */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 10px rgba(11, 31, 58, .04);
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp .38s ease both;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      opacity: .07;
+      transition: opacity .22s;
+    }
+
+    .kpi-card.kpi-teal::before {
+      background: var(--teal);
+    }
+
+    .kpi-card.kpi-amber::before {
+      background: var(--amber);
+    }
+
+    .kpi-card.kpi-ice::before {
+      background: var(--ice);
+    }
+
+    .kpi-card:hover::before {
+      opacity: .14;
+    }
+
+    .kpi-card:nth-child(1) {
+      animation-delay: .05s;
+    }
+
+    .kpi-card:nth-child(2) {
+      animation-delay: .10s;
+    }
+
+    .kpi-card:nth-child(3) {
+      animation-delay: .15s;
+    }
+
+    .kpi-card:nth-child(4) {
+      animation-delay: .20s;
+    }
+
+    .kpi-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: .55rem;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -.03em;
+      margin-bottom: .3rem;
+      line-height: 1;
+    }
+
+    .kpi-change {
+      font-size: .72rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    .kpi-change.up {
+      color: var(--success);
+    }
+
+    .kpi-change.down {
+      color: var(--error);
+    }
+
+    .kpi-change.neutral {
+      color: var(--muted);
+    }
+
+    /* ══ CHART GRID ══ */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 10px rgba(11, 31, 58, .04);
+      animation: fadeUp .4s ease both;
+    }
+
+    .chart-card:nth-child(1) {
+      animation-delay: .15s;
+    }
+
+    .chart-card:nth-child(2) {
+      animation-delay: .20s;
+    }
+
+    .chart-card:nth-child(3) {
+      animation-delay: .25s;
+    }
+
+    .chart-card:nth-child(4) {
+      animation-delay: .30s;
+    }
+
+    .chart-card h3 {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.01em;
+      margin-bottom: 1.25rem;
+    }
+
+    .wide-chart {
+      grid-column: 1/-1;
+    }
+
+    canvas {
+      width: 100% !important;
+    }
+
+    /* ══ HISTORY ══ */
+    .history-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 10px rgba(11, 31, 58, .04);
+      animation: fadeUp .4s .3s ease both;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .history-header h3 {
+      font-size: .92rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.01em;
+    }
+
+    .history-meta {
+      font-size: .75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .history-table th {
+      font-size: .65rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      text-align: left;
+      padding: .6rem 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .history-table td {
+      padding: .72rem 1rem;
+      font-size: .83rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--navy);
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .history-table tr:hover td {
+      background: rgba(14, 207, 177, .03);
+    }
+
+    .module-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .22rem .75rem;
+      border-radius: 99px;
+      font-size: .7rem;
+      font-weight: 700;
+    }
+
+    .badge-tutoria {
+      background: rgba(14, 207, 177, .1);
+      color: #0aa890;
+    }
+
+    .badge-meca {
+      background: rgba(245, 166, 35, .13);
+      color: #b8780e;
+    }
+
+    .badge-pronun {
+      background: rgba(29, 158, 117, .1);
+      color: var(--success);
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: .18rem .7rem;
+      border-radius: 99px;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    .score-high {
+      background: rgba(29, 158, 117, .1);
+      color: var(--success);
+    }
+
+    .score-mid {
+      background: rgba(245, 166, 35, .13);
+      color: #b8780e;
+    }
+
+    .score-low {
+      background: rgba(226, 75, 74, .08);
+      color: var(--error);
+    }
+
+    /* ══ ANIMATIONS ══ */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:1100px) {
+      .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .chart-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:700px) {
+      .kpi-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── SIDEBAR ─── -->
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <svg class="logo-svg" width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true">
+        <line class="l-line" x1="10" y1="8" x2="10" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <line class="l-line" x1="10" y1="30" x2="32" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="2.5"
+          stroke-linecap="round" />
+        <circle class="l-node" cx="10" cy="8" r="5" fill="white" />
+        <circle class="l-node" cx="10" cy="19" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="10" cy="30" r="5" fill="white" />
+        <circle class="l-node" cx="21" cy="30" r="4" fill="rgba(255,255,255,.55)" />
+        <circle class="l-node" cx="32" cy="30" r="5" fill="white" />
+      </svg>
+      <span class="logo-name">LinguaAI</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a href="03-dashboard.html" class="nav-link"><span class="nav-icon">🏠</span><span
+          class="nav-text">Dashboard</span></a>
+      <a href="04-plan-aprendizaje.html" class="nav-link"><span class="nav-icon">📋</span><span class="nav-text">Mi
+          plan</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Práctica</div>
+      <a href="05-tutoria-ia.html" class="nav-link"><span class="nav-icon">💬</span><span class="nav-text">Tutoría
+          IA</span></a>
+      <a href="06-mecanografia.html" class="nav-link"><span class="nav-icon">⌨️</span><span
+          class="nav-text">Mecanografía</span></a>
+      <a href="07-lectura-pronunciacion.html" class="nav-link"><span class="nav-icon">🎙️</span><span
+          class="nav-text">Pronunciación</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Análisis</div>
+      <a href="08-progreso-estadisticas.html" class="nav-link active"><span class="nav-icon">📈</span><span
+          class="nav-text">Mi progreso</span></a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sidebar-avatar">D</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">David</div>
+          <div class="user-level">Intermedio B1</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <span>↩</span>
+        <span class="btn-logout-text">Cerrar sesión</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ─── MAIN ─── -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Mi <em>progreso</em> 📈</h1>
+        <p>Evolución de tus métricas — mecanografía, tutoría y pronunciación.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="setFilter('7d',this)">7 días</button>
+          <button class="filter-tab" onclick="setFilter('30d',this)">30 días</button>
+          <button class="filter-tab" onclick="setFilter('all',this)">Todo</button>
+        </div>
+        <button class="topbar-btn" title="Notificaciones">🔔<span class="notif-dot"></span></button>
+        <div class="topbar-avatar" id="topbar-avatar">D</div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Sesiones totales</div>
+        <div class="kpi-value" id="kpi-sesiones">12</div>
+        <div class="kpi-change up">↑ 3 esta semana</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">WPM promedio</div>
+        <div class="kpi-value" id="kpi-wpm">52</div>
+        <div class="kpi-change up">↑ +6 vs. mes pasado</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Pronunciación</div>
+        <div class="kpi-value" id="kpi-pronun">76<span style="font-size:1.1rem;font-weight:600">%</span></div>
+        <div class="kpi-change up">↑ +11% este mes</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Tutoría prom.</div>
+        <div class="kpi-value" id="kpi-tutoria">81<span style="font-size:1.1rem;font-weight:600">%</span></div>
+        <div class="kpi-change up">↑ +5% esta semana</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-grid">
+
+      <div class="chart-card wide-chart">
+        <h3>Velocidad de mecanografía (WPM) — últimas sesiones</h3>
+        <div style="position:relative;height:180px;">
+          <canvas id="chart-wpm"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Tutoría IA — desempeño</h3>
+        <div style="position:relative;height:160px;">
+          <canvas id="chart-tutoria"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Pronunciación — puntaje fonético</h3>
+        <div style="position:relative;height:160px;">
+          <canvas id="chart-pronun"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Distribución de módulos</h3>
+        <div style="position:relative;height:160px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="chart-dist" style="max-width:160px;max-height:160px;"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="history-card">
+      <div class="history-header">
+        <h3>Historial de sesiones</h3>
+        <span class="history-meta">Mostrando últimas 8</span>
+      </div>
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Módulo</th>
+            <th>Duración</th>
+            <th>Resultado</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script>
+    // ── CHART VARIABLES ──
+    let chartWpm, chartTutoria, chartPronun, chartDist;
+
+    function getToken() { return localStorage.getItem('linguaai_token'); }
+
+    async function init() {
+      if (!getToken()) { window.location.href = '01-login-registro.html'; return; }
+      loadUserInfo();
+      await loadKPIs();
+      await loadGraficas();
+      await loadHistorial();
+    }
+
+    function loadUserInfo() {
+      try {
+        const user = JSON.parse(localStorage.getItem('linguaai_user') || '{"nombre":"Estudiante"}');
+        const nombre = user.nombre || 'Estudiante';
+        document.getElementById('sidebar-name').textContent = nombre;
+        const ini = nombre.charAt(0).toUpperCase();
+        document.getElementById('sidebar-avatar').textContent = ini;
+        document.getElementById('topbar-avatar').textContent = ini;
+      } catch (_) { }
+    }
+
+    async function loadKPIs() {
+      try {
+        const res = await fetch('/api/progreso', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById('kpi-sesiones').textContent = data.total_sesiones || 0;
+        document.getElementById('kpi-wpm').textContent = data.wpm_promedio || 0;
+        document.getElementById('kpi-pronun').innerHTML = (data.pronun_promedio || 0) + '<span style="font-size:1.1rem;font-weight:600">%</span>';
+        document.getElementById('kpi-tutoria').innerHTML = (data.tutoria_promedio || 0) + '<span style="font-size:1.1rem;font-weight:600">%</span>';
+      } catch (err) {
+        console.error('Error loading KPIs:', err);
+      }
+    }
+
+    // ── CHART DEFAULTS ──────────────────────────────────────────
+    Chart.defaults.font.family = "'Lexend', sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = 'rgba(11,31,58,.42)';
+
+    const lineOpts = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false } },
+        y: { grid: { color: 'rgba(11,31,58,.05)' }, border: { display: false } },
+      },
+      elements: { point: { radius: 4, hoverRadius: 6 }, line: { tension: .4 } },
+    };
+
+    async function loadGraficas() {
+      try {
+        const res = await fetch('/api/progreso/graficas', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Destroy existing charts
+        if (chartWpm) chartWpm.destroy();
+        if (chartTutoria) chartTutoria.destroy();
+        if (chartPronun) chartPronun.destroy();
+        if (chartDist) chartDist.destroy();
+
+        // WPM chart
+        const mecData = data.mecanografia || [];
+        chartWpm = new Chart(document.getElementById('chart-wpm'), {
+          type: 'line',
+          data: {
+            labels: mecData.map(d => new Date(d.fecha).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })),
+            datasets: [
+              { label: 'WPM', data: mecData.map(d => d.wpm), borderColor: '#0ECFB1', backgroundColor: 'rgba(14,207,177,.08)', fill: true, borderWidth: 2.5 },
+              { label: 'Precisión %', data: mecData.map(d => d.precision_pct), borderColor: '#F5A623', backgroundColor: 'transparent', fill: false, borderWidth: 2, borderDash: [5, 3] },
+            ],
+          },
+          options: {
+            ...lineOpts,
+            plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Lexend', size: 11 } } } },
+            scales: { ...lineOpts.scales, y: { ...lineOpts.scales.y, min: 0 } },
+          },
+        });
+
+        // Tutoria chart
+        const tutData = data.tutoria || [];
+        chartTutoria = new Chart(document.getElementById('chart-tutoria'), {
+          type: 'line',
+          data: {
+            labels: tutData.map(d => new Date(d.fecha).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })),
+            datasets: [{ data: tutData.map(d => d.puntaje), borderColor: '#0ECFB1', backgroundColor: 'rgba(14,207,177,.08)', fill: true, borderWidth: 2.5 }],
+          },
+          options: { ...lineOpts, scales: { ...lineOpts.scales, y: { ...lineOpts.scales.y, min: 0, max: 100 } } },
+        });
+
+        // Pronunciation chart
+        const pronData = data.pronunciacion || [];
+        chartPronun = new Chart(document.getElementById('chart-pronun'), {
+          type: 'line',
+          data: {
+            labels: pronData.map(d => new Date(d.fecha).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })),
+            datasets: [{ data: pronData.map(d => d.puntaje_fonetico), borderColor: '#1D9E75', backgroundColor: 'rgba(29,158,117,.08)', fill: true, borderWidth: 2.5 }],
+          },
+          options: { ...lineOpts, scales: { ...lineOpts.scales, y: { ...lineOpts.scales.y, min: 0, max: 100 } } },
+        });
+
+        // Distribution chart
+        const distData = data.distribucion || [];
+        chartDist = new Chart(document.getElementById('chart-dist'), {
+          type: 'doughnut',
+          data: {
+            labels: distData.map(d => d.modulo),
+            datasets: [{ data: distData.map(d => d.total), backgroundColor: ['#0ECFB1', '#F5A623', '#1D9E75'], borderWidth: 0, hoverOffset: 6 }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { family: 'Lexend', size: 10 } } } },
+            cutout: '68%',
+          },
+        });
+      } catch (err) {
+        console.error('Error loading charts:', err);
+      }
+    }
+
+    async function loadHistorial(periodo = '30d') {
+      try {
+        const res = await fetch(`/api/progreso/historial?periodo=${periodo}`, {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        if (!res.ok) return;
+        const historial = await res.json();
+        renderHistory(historial);
+      } catch (err) {
+        console.error('Error loading history:', err);
+      }
+    }
+
+    function renderHistory(historial) {
+      const tbody = document.getElementById('history-tbody');
+      if (!tbody) return;
+
+      const moduleConfig = {
+        tutoria: { badge: '💬 Tutoría', cls: 'badge-tutoria' },
+        mecanografia: { badge: '⌨️ Mecanografía', cls: 'badge-meca' },
+        pronunciacion: { badge: '🎙️ Pronunciación', cls: 'badge-pronun' },
+      };
+
+      tbody.innerHTML = historial.map(s => {
+        const cfg = moduleConfig[s.modulo] || moduleConfig.tutoria;
+        const fecha = new Date(s.fecha_sesion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+        const dur = Math.round(s.duracion_seg / 60);
+        const score = s.wpm ? `${s.wpm} WPM` : s.puntaje ? `${s.puntaje}%` : '—';
+        const numScore = parseFloat(score);
+        const scoreClass = s.puntaje >= 80 ? 'score-high' : s.puntaje >= 50 ? 'score-mid' : 'score-low';
+        return `<tr>
+          <td><span class="module-badge ${cfg.cls}">${cfg.badge}</span></td>
+          <td>${fecha}</td>
+          <td>${dur} min</td>
+          <td><span class="score-pill ${scoreClass}">${score}</span></td>
+          <td style="color:var(--muted);font-size:.78rem;">${s.num_intercambios ? s.num_intercambios + ' msgs' : s.wpm ? s.wpm + ' WPM' : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function setFilter(period, btn) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      loadHistorial(period);
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+      } catch (_) {}
+      localStorage.removeItem('linguaai_token');
+      localStorage.removeItem('linguaai_user');
+      window.location.href = '01-login-registro.html';
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

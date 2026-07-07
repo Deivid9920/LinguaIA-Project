@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LinguaAI — Test de Diagnóstico</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  /* Colores Nucleares */
+  --navy:  #0B1F3A;
+  --teal:  #0ECFB1;
+  --amber: #F5A623;
+  --ice:   #B5D4F4;
+  /* Colores Funcionales */
+  --success: #1D9E75;
+  --error:   #E24B4A;
+  --slate:   #334155;
+  /* Base */
+  --white:   #FFFFFF;
+  --paper:   #F8FAFF;
+  --border:  rgba(11,31,58,.10);
+  --muted:   rgba(11,31,58,.42);
+  --radius:  14px;
+  --trans:   all .2s cubic-bezier(.4,0,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Lexend', sans-serif;
+  background: var(--white);
+  color: var(--navy);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* HEADER */
+header {
+  width: 100%;
+  max-width: 720px;
+  padding: 1.75rem 1.5rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  cursor: default;
+  user-select: none;
+}
+.logo-svg .l-node { transition: fill .25s ease; }
+.logo-svg .l-line { transition: stroke .25s ease; }
+.logo-wrap:hover .l-node:nth-child(3) { fill: var(--teal); }
+.logo-wrap:hover .l-node:nth-child(4) { fill: var(--amber); }
+.logo-wrap:hover .l-node:nth-child(5) { fill: var(--ice); }
+.logo-wrap:hover .l-node:nth-child(6) { fill: var(--teal); }
+.logo-wrap:hover .l-node:nth-child(7) { fill: var(--amber); }
+.logo-wrap:hover .l-line { stroke: var(--teal); }
+.logo-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -.02em;
+}
+.q-counter {
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.q-counter strong { color: var(--teal); font-weight: 700; }
+
+/* PROGRESS BAR*/
+.progress-wrap {
+  width: 100%;
+  max-width: 720px;
+  padding: 1.25rem 1.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(11,31,58,.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal) 0%, #0bb59c 100%);
+  border-radius: 99px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+.progress-pct {
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--teal);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* MAIN AREA */
+.main-area {
+  width: 100%;
+  max-width: 720px;
+  padding: 1.75rem 1.5rem 3rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* QUESTION CARD */
+.question-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 2.25rem;
+  box-shadow: 0 4px 32px rgba(11,31,58,.06);
+  animation: slideIn .32s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.q-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .28rem .85rem;
+  border-radius: 99px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: rgba(14,207,177,.10);
+  color: var(--teal);
+  border: 1px solid rgba(14,207,177,.2);
+  margin-bottom: 1.4rem;
+}
+.q-tag-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.q-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--navy);
+  margin-bottom: 2rem;
+  letter-spacing: -.01em;
+}
+
+/* OPCIONES (cuadricula) */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-bottom: 2rem;
+}
+.option-btn {
+  padding: 1rem 1.1rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--navy);
+  font-family: 'Lexend', sans-serif;
+  font-size: .88rem;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  transition: var(--trans);
+  position: relative;
+  overflow: hidden;
+}
+.option-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(14,207,177,.05);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.option-btn:hover:not(:disabled)::before { opacity: 1; }
+.option-btn:hover:not(:disabled) {
+  border-color: var(--teal);
+}
+.option-btn:hover:not(:disabled) .opt-letter {
+  background: var(--teal);
+  color: var(--navy);
+}
+.opt-letter {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: rgba(11,31,58,.06);
+  display: grid;
+  place-items: center;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--slate);
+  flex-shrink: 0;
+  transition: var(--trans);
+}
+/* STATES */
+.option-btn.selected {
+  border-color: var(--teal);
+  background: rgba(14,207,177,.06);
+}
+.option-btn.selected .opt-letter {
+  background: var(--teal);
+  color: var(--navy);
+}
+.option-btn.correct {
+  border-color: var(--success);
+  background: rgba(29,158,117,.07);
+}
+.option-btn.correct .opt-letter {
+  background: var(--success);
+  color: #fff;
+}
+.option-btn.wrong {
+  border-color: var(--error);
+  background: rgba(226,75,74,.06);
+}
+.option-btn.wrong .opt-letter {
+  background: var(--error);
+  color: #fff;
+}
+.option-btn:disabled { cursor: not-allowed; }
+
+/* FEEDBACK (insignia) */
+.opt-badge {
+  margin-left: auto;
+  font-size: 1.1rem;
+  opacity: 0;
+  transition: opacity .2s;
+  flex-shrink: 0;
+}
+.option-btn.correct .opt-badge,
+.option-btn.wrong .opt-badge { opacity: 1; }
+
+/*  CARD FOOTER */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn-skip {
+  padding: .7rem 1.1rem;
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'Lexend', sans-serif;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: var(--trans);
+}
+.btn-skip:hover {
+  border-color: var(--slate);
+  color: var(--navy);
+}
+.btn-next {
+  padding: .8rem 1.75rem;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'Lexend', sans-serif;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  transition: var(--trans);
+}
+.btn-next:hover:not(:disabled) {
+  background: #122d54;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(11,31,58,.2);
+}
+.btn-next:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+/* RESALTADO AL SELECCIONAR RESPUESTA */
+.btn-next.ready {
+  background: linear-gradient(180deg, var(--teal) 0%, #0bb59c 100%);
+  color: var(--navy);
+  box-shadow: 0 4px 0 #088e7b, 0 10px 20px rgba(14,207,177,.3);
+}
+.btn-next.ready:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #088e7b, 0 14px 24px rgba(14,207,177,.4);
+}
+
+/*EXPLICACION DESPUES DE RESPONDER */
+.explanation-box {
+  display: none;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  font-size: .83rem;
+  line-height: 1.6;
+  animation: fadeUp .25s ease;
+}
+.explanation-box.visible { display: block; }
+.explanation-box.correct-exp {
+  background: rgba(29,158,117,.08);
+  border: 1px solid rgba(29,158,117,.25);
+  color: #0a5c44;
+}
+.explanation-box.wrong-exp {
+  background: rgba(226,75,74,.07);
+  border: 1px solid rgba(226,75,74,.22);
+  color: #9b1c1c;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* CARGANDO (cargador nodo) */
+#analyzing-overlay {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 4rem 2rem;
+  animation: fadeUp .3s ease;
+}
+#analyzing-overlay.visible { display: flex; }
+
+/* Animacion del nodo */
+.nodes-loader {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+.nodes-loader svg { overflow: visible; }
+.n-node {
+  animation: nodePulse 1.4s ease-in-out infinite;
+}
+.n-node:nth-child(2) { animation-delay: .2s; }
+.n-node:nth-child(3) { animation-delay: .4s; }
+.n-node:nth-child(4) { animation-delay: .6s; }
+.n-node:nth-child(5) { animation-delay: .8s; }
+.n-node:nth-child(6) { animation-delay: 1s; }
+.n-node:nth-child(7) { animation-delay: 1.2s; }
+
+@keyframes nodePulse {
+  0%, 100% { opacity: .25; r: 6; }
+  50%       { opacity: 1;   r: 9; }
+}
+.n-line {
+  animation: linePulse 1.4s ease-in-out infinite;
+  stroke-dasharray: 4 4;
+  stroke-dashoffset: 0;
+}
+@keyframes linePulse {
+  to { stroke-dashoffset: -16; }
+}
+
+.analyze-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -.01em;
+}
+.analyze-sub {
+  font-size: .85rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* RESULTADOS (pantalla)*/
+#result-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeUp .4s ease;
+  padding: 1rem 0 2rem;
+}
+#result-screen.visible { display: flex; }
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem 1.4rem;
+  border-radius: 99px;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  background: var(--amber);
+  color: var(--navy);
+}
+.result-icon-wrap {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(14,207,177,.12);
+  border: 2px solid rgba(14,207,177,.3);
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  margin-bottom: 1.25rem;
+}
+.result-title {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.03em;
+  margin-bottom: .6rem;
+  line-height: 1.2;
+}
+.result-desc {
+  font-size: .92rem;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 420px;
+  margin-bottom: 2.5rem;
+}
+
+/* TARJETAS PUNTUACION */
+.score-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  width: 100%;
+  max-width: 440px;
+}
+.score-card {
+  flex: 1;
+  padding: 1.25rem 1rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  background: var(--white);
+}
+.score-card.highlight {
+  border-color: rgba(14,207,177,.35);
+  background: rgba(14,207,177,.05);
+}
+.score-val {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.03em;
+}
+.score-card.highlight .score-val { color: var(--teal); }
+.score-label {
+  font-size: .7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+
+/* HABILIDADES (barritas) */
+.skill-bars {
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 2.5rem;
+  text-align: left;
+}
+.skill-bars h4 {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--slate);
+  margin-bottom: 1rem;
+}
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  margin-bottom: .85rem;
+}
+.skill-name {
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--navy);
+  min-width: 90px;
+}
+.skill-track {
+  flex: 1;
+  height: 7px;
+  background: rgba(11,31,58,.07);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.skill-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+.skill-pct {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--slate);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* boton CTA */
+.btn-continue {
+  padding: 1rem 2.5rem;
+  background: linear-gradient(180deg, var(--teal) 0%, #0bb59c 100%);
+  color: var(--navy);
+  border: none;
+  border-radius: 16px;
+  font-family: 'Lexend', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #088e7b, 0 12px 24px rgba(14,207,177,.3);
+  transition: var(--trans);
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.btn-continue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 #088e7b, 0 18px 30px rgba(14,207,177,.38);
+}
+.btn-continue:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #088e7b;
+}
+
+/* RESPONSIVE */
+@media (max-width: 540px) {
+  .options-grid { grid-template-columns: 1fr; }
+  .score-row { gap: .6rem; }
+  .score-val { font-size: 1.6rem; }
+  .question-card { padding: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!--HEADER  -->
+<header>
+  <div class="logo-wrap">
+    <svg class="logo-svg" width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line class="l-line" x1="10" y1="8"  x2="10" y2="30" stroke="#0B1F3A" stroke-width="2.5" stroke-linecap="round"/>
+      <line class="l-line" x1="10" y1="30" x2="32" y2="30" stroke="#0B1F3A" stroke-width="2.5" stroke-linecap="round"/>
+      <circle class="l-node" cx="10" cy="8"  r="5" fill="#0B1F3A"/>
+      <circle class="l-node" cx="10" cy="19" r="4" fill="rgba(11,31,58,.4)"/>
+      <circle class="l-node" cx="10" cy="30" r="5" fill="#0B1F3A"/>
+      <circle class="l-node" cx="21" cy="30" r="4" fill="rgba(11,31,58,.4)"/>
+      <circle class="l-node" cx="32" cy="30" r="5" fill="#0B1F3A"/>
+    </svg>
+    <span class="logo-name">LinguaAI</span>
+  </div>
+  <span class="q-counter">Pregunta <strong id="q-current">1</strong> de <strong id="q-total">10</strong></span>
+</header>
+
+<!-- PROGRESS  -->
+<div class="progress-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <span class="progress-pct" id="progress-pct">0%</span>
+</div>
+
+<!-- MAIN  -->
+<div class="main-area">
+
+  <!-- QUESTION CARD -->
+  <div class="question-card" id="question-card">
+    <span class="question-tag">
+      <span class="q-tag-dot"></span>
+      <span id="q-tag-label">Test de nivel</span>
+    </span>
+    <p class="q-text" id="question-text">Cargando…</p>
+    <div class="options-grid" id="options-container"></div>
+    <div class="explanation-box" id="explanation-box"></div>
+    <div class="card-footer">
+      <button class="btn-skip" id="btn-skip" onclick="skipQuestion()">Omitir</button>
+      <button class="btn-next" id="btn-next" disabled onclick="nextQuestion()">
+        <span id="btn-next-text">Siguiente</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!--RESPUESTAS (analyzing) -->
+  <div id="analyzing-overlay">
+    <div class="nodes-loader">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <!-- lines -->
+        <line class="n-line" x1="20" y1="20" x2="60" y2="20" stroke="var(--teal)" stroke-width="2"/>
+        <line class="n-line" x1="60" y1="20" x2="100" y2="20" stroke="var(--amber)" stroke-width="2" style="animation-delay:.3s"/>
+        <line class="n-line" x1="20" y1="20" x2="20" y2="60" stroke="var(--ice)"   stroke-width="2" style="animation-delay:.6s"/>
+        <line class="n-line" x1="20" y1="60" x2="60" y2="60" stroke="var(--teal)"  stroke-width="2" style="animation-delay:.9s"/>
+        <line class="n-line" x1="60" y1="20" x2="60" y2="60" stroke="var(--amber)" stroke-width="2" style="animation-delay:1.1s"/>
+        <line class="n-line" x1="60" y1="60" x2="60" y2="100" stroke="var(--teal)" stroke-width="2" style="animation-delay:1.3s"/>
+        <line class="n-line" x1="20" y1="60" x2="20" y2="100" stroke="var(--ice)"  stroke-width="2" style="animation-delay:.4s"/>
+        <!-- nodes -->
+        <circle class="n-node" cx="20"  cy="20"  r="6" fill="var(--teal)"/>
+        <circle class="n-node" cx="60"  cy="20"  r="6" fill="var(--amber)"/>
+        <circle class="n-node" cx="100" cy="20"  r="6" fill="var(--ice)"/>
+        <circle class="n-node" cx="20"  cy="60"  r="6" fill="var(--navy)"/>
+        <circle class="n-node" cx="60"  cy="60"  r="6" fill="var(--teal)"/>
+        <circle class="n-node" cx="20"  cy="100" r="6" fill="var(--amber)"/>
+        <circle class="n-node" cx="60"  cy="100" r="6" fill="var(--ice)"/>
+      </svg>
+    </div>
+    <p class="analyze-title">Analizando tus respuestas…</p>
+    <p class="analyze-sub">La IA está calculando tu nivel de inglés</p>
+  </div>
+
+  <!-- PANTALLA DE RESULTADOS -->
+  <div id="result-screen">
+    <div class="result-icon-wrap">🎯</div>
+    <span class="result-badge" id="result-badge">Intermedio</span>
+    <h2 class="result-title">¡Diagnóstico completado!</h2>
+    <p class="result-desc">
+      Tu plan de aprendizaje personalizado está listo.<br>
+      Comencemos el camino hacia la fluidez en inglés.
+    </p>
+
+    <div class="score-row">
+      <div class="score-card">
+        <span class="score-val" id="score-correct">—</span>
+        <span class="score-label">Correctas</span>
+      </div>
+      <div class="score-card highlight">
+        <span class="score-val" id="score-pct">—</span>
+        <span class="score-label">Puntaje</span>
+      </div>
+      <div class="score-card">
+        <span class="score-val" id="score-total">10</span>
+        <span class="score-label">Total</span>
+      </div>
+    </div>
+
+    <div class="skill-bars">
+      <h4>Habilidades evaluadas</h4>
+      <div class="skill-row">
+        <span class="skill-name">Gramática</span>
+        <div class="skill-track"><div class="skill-fill" id="bar-gram" style="background:var(--teal)"></div></div>
+        <span class="skill-pct" id="pct-gram">0%</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Vocabulario</span>
+        <div class="skill-track"><div class="skill-fill" id="bar-voc" style="background:var(--amber)"></div></div>
+        <span class="skill-pct" id="pct-voc">0%</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Comprensión</span>
+        <div class="skill-track"><div class="skill-fill" id="bar-comp" style="background:var(--ice)"></div></div>
+        <span class="skill-pct" id="pct-comp">0%</span>
+      </div>
+    </div>
+
+    <button class="btn-continue" onclick="goToDashboard()">
+      Ver mi plan de aprendizaje
+      <span>→</span>
+    </button>
+  </div>
+
+</div><!-- /main-area -->
+
+<script>
+/* STATE*/
+const state = {
+  preguntas: [],
+  currentIndex: 0,
+  respuestas: {},
+  selectedOption: null,
+  answered: false,
+};
+const LETTERS = ['A','B','C','D'];
+
+function getToken() { return localStorage.getItem('linguaai_token'); }
+
+const QUESTIONS = [
+  {
+    id:1, cat:'Gramática',
+    pregunta: "Choose the correct verb form: 'She ___ to school every day.'",
+    opciones: ["go","goes","going","gone"],
+    correct: "goes",
+    exp: "Con sujetos en 3ª persona singular (she, he, it) se agrega -s al verbo en presente simple."
+  },
+  {
+    id:2, cat:'Gramática',
+    pregunta: "What is the past tense of 'run'?",
+    opciones: ["runned","ran","run","runs"],
+    correct: "ran",
+    exp: "'Run' es un verbo irregular. Su forma en pasado simple es 'ran'."
+  },
+  {
+    id:3, cat:'Gramática',
+    pregunta: "Which sentence is grammatically correct?",
+    opciones: ["I am go","I going","I am going","I goes"],
+    correct: "I am going",
+    exp: "El presente continuo se forma con: sujeto + to be + verbo-ing. 'I am going' es la forma correcta."
+  },
+  {
+    id:4, cat:'Vocabulario',
+    pregunta: "Translate: 'Buenos días'",
+    opciones: ["Good night","Good afternoon","Good morning","Hello"],
+    correct: "Good morning",
+    exp: "'Good morning' es el saludo para la mañana, 'good afternoon' para la tarde y 'good night' para la noche."
+  },
+  {
+    id:5, cat:'Gramática',
+    pregunta: "Complete: 'If I ___ rich, I would travel the world.'",
+    opciones: ["am","was","were","be"],
+    correct: "were",
+    exp: "En el segundo condicional (situaciones hipotéticas) se usa 'were' para todas las personas, incluyendo I."
+  },
+  {
+    id:6, cat:'Vocabulario',
+    pregunta: "What does 'ubiquitous' mean?",
+    opciones: ["Rare","Present everywhere","Ancient","Mysterious"],
+    correct: "Present everywhere",
+    exp: "'Ubiquitous' significa que algo está presente o aparece en todas partes al mismo tiempo."
+  },
+  {
+    id:7, cat:'Gramática',
+    pregunta: "Which is the correct comparative? 'This is ___ than that.'",
+    opciones: ["more good","gooder","better","best"],
+    correct: "better",
+    exp: "'Good' tiene un comparativo irregular: better. 'Best' es el superlativo, y 'gooder' no existe."
+  },
+  {
+    id:8, cat:'Comprensión',
+    pregunta: "Complete: 'She has been studying English ___ three years.'",
+    opciones: ["since","for","during","while"],
+    correct: "for",
+    exp: "Se usa 'for' con períodos de duración (three years). 'Since' se usa con un punto específico de inicio (2020)."
+  },
+  {
+    id:9, cat:'Gramática',
+    pregunta: "Choose the passive voice: 'The letter ___ by Maria.'",
+    opciones: ["wrote","is wrote","was written","writing"],
+    correct: "was written",
+    exp: "La voz pasiva en pasado es: to be (was/were) + participio pasado. 'Write' → 'written'."
+  },
+  {
+    id:10, cat:'Vocabulario',
+    pregunta: "What is a synonym for 'eloquent'?",
+    opciones: ["Clumsy","Articulate","Silent","Confused"],
+    correct: "Articulate",
+    exp: "'Eloquent' y 'articulate' son sinónimos: ambos describen a alguien que se expresa con claridad y fluidez."
+  },
+];
+
+/* INIT */
+async function init() {
+  if (!getToken()) { window.location.href = '01-login-registro.html'; return; }
+
+  try {
+    const res = await fetch('/api/ia/diagnostico-preguntas');
+    if (res.ok) {
+      const apiQuestions = await res.json();
+      if (Array.isArray(apiQuestions) && apiQuestions.length > 0) {
+        state.preguntas = apiQuestions.map(q => ({
+          id: q.id,
+          cat: q.categoria || 'Gramática',
+          pregunta: q.pregunta,
+          opciones: q.opciones,
+          correct: q.respuestaCorrecta || q.correct,
+          exp: q.explicacion || q.exp || ''
+        }));
+      } else {
+        state.preguntas = QUESTIONS;
+      }
+    } else {
+      state.preguntas = QUESTIONS;
+    }
+  } catch (err) {
+    console.error('Error fetching questions, using fallback:', err);
+    state.preguntas = QUESTIONS;
+  }
+
+  document.getElementById('q-total').textContent = state.preguntas.length;
+  renderQuestion();
+}
+
+/* RENDER QUESTION */
+function renderQuestion() {
+  const q = state.preguntas[state.currentIndex];
+  state.selectedOption = null;
+  state.answered = false;
+
+  // Header
+  document.getElementById('q-current').textContent = state.currentIndex + 1;
+  document.getElementById('q-tag-label').textContent = `${q.cat} · Pregunta ${state.currentIndex + 1}`;
+  document.getElementById('question-text').textContent = q.pregunta;
+
+  // Progress
+  const pct = Math.round((state.currentIndex / state.preguntas.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+
+  // Options
+  renderOptions(q);
+
+  // Explanation hide
+  const expBox = document.getElementById('explanation-box');
+  expBox.className = 'explanation-box';
+  expBox.innerHTML = '';
+
+  // Buttons
+  updateNextBtn();
+  document.getElementById('btn-skip').disabled = false;
+
+  // Animate card
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+}
+
+function renderOptions(q) {
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.opciones.forEach((op, i) => {
+    const btn = document.createElement('button');
+    let cls = 'option-btn';
+    if (state.answered) {
+      if (op === q.correct) cls += ' correct';
+      else if (op === state.selectedOption && op !== q.correct) cls += ' wrong';
+      btn.disabled = true;
+    } else {
+      if (op === state.selectedOption) cls += ' selected';
+    }
+    const badge = (state.answered && op === q.correct) ? '✓'
+                : (state.answered && op === state.selectedOption && op !== q.correct) ? '✗' : '';
+    btn.className = cls;
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${op}</span><span class="opt-badge">${badge}</span>`;
+    if (!state.answered) {
+      btn.onclick = () => selectOption(op, q);
+    }
+    container.appendChild(btn);
+  });
+}
+
+function selectOption(op, q) {
+  state.selectedOption = op;
+  state.answered = true;
+  state.respuestas[q.id] = op;
+
+  renderOptions(q);
+
+  // Mostrar explicacion
+  const expBox = document.getElementById('explanation-box');
+  const isCorrect = op === q.correct;
+  expBox.className = `explanation-box visible ${isCorrect ? 'correct-exp' : 'wrong-exp'}`;
+  expBox.innerHTML = `<strong>${isCorrect ? '✓ ¡Correcto!' : '✗ Incorrecto'}</strong> — ${q.exp}`;
+
+  updateNextBtn();
+  document.getElementById('btn-skip').disabled = true;
+}
+
+function updateNextBtn() {
+  const btn = document.getElementById('btn-next');
+  const isLast = state.currentIndex === state.preguntas.length - 1;
+  btn.disabled = !state.answered;
+  btn.className = state.answered ? 'btn-next ready' : 'btn-next';
+  document.getElementById('btn-next-text').textContent = isLast ? 'Finalizar' : 'Siguiente';
+}
+
+/*  NAVEGACION */
+async function nextQuestion() {
+  if (!state.answered) return;
+  const isLast = state.currentIndex === state.preguntas.length - 1;
+  if (isLast) {
+    await submitDiagnostico();
+  } else {
+    state.currentIndex++;
+    renderQuestion();
+  }
+}
+
+function skipQuestion() {
+  const isLast = state.currentIndex === state.preguntas.length - 1;
+  if (isLast) { submitDiagnostico(); return; }
+  state.currentIndex++;
+  renderQuestion();
+}
+
+/* ENVIAR, RESULTADO */
+async function submitDiagnostico() {
+  // Mostrar analisis
+  document.getElementById('question-card').style.display = 'none';
+  document.getElementById('analyzing-overlay').classList.add('visible');
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('progress-pct').textContent = '100%';
+
+  await new Promise(r => setTimeout(r, 2400));
+
+  // Calcular resultados
+  const correctas = state.preguntas.reduce((acc, q) =>
+    acc + (state.respuestas[q.id] === q.correct ? 1 : 0), 0);
+  const pct = Math.round((correctas / state.preguntas.length) * 100);
+
+  // Puntuacion por catego
+  const gramQ   = state.preguntas.filter(q => q.cat === 'Gramática');
+  const vocQ    = state.preguntas.filter(q => q.cat === 'Vocabulario');
+  const compQ   = state.preguntas.filter(q => q.cat === 'Comprensión');
+  const gramPct = gramQ.length ? Math.round((gramQ.filter(q => state.respuestas[q.id] === q.correct).length / gramQ.length) * 100) : 0;
+  const vocPct  = vocQ.length  ? Math.round((vocQ.filter(q => state.respuestas[q.id] === q.correct).length  / vocQ.length)  * 100) : 0;
+  const compPct = compQ.length ? Math.round((compQ.filter(q => state.respuestas[q.id] === q.correct).length / compQ.length) * 100) : 0;
+
+  const nivel = pct >= 70 ? 'Intermedio B1' : pct >= 40 ? 'Básico A2' : 'Principiante A1';
+
+  // Enviar resultado al API
+  try {
+    await fetch('/api/diagnostico', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + getToken()
+      },
+      body: JSON.stringify({ puntaje_obtenido: pct, nivel_asignado: nivel })
+    });
+  } catch (err) {
+    console.error('Error submitting diagnostic:', err);
+  }
+
+  // Store nivel in sessionStorage AND update localStorage
+  sessionStorage.setItem('linguaai_nivel', nivel);
+  try {
+    const user = JSON.parse(localStorage.getItem('linguaai_user') || '{}');
+    user.nivel = nivel;
+    localStorage.setItem('linguaai_user', JSON.stringify(user));
+  } catch(_) {}
+
+  document.getElementById('analyzing-overlay').classList.remove('visible');
+  showResult(nivel, correctas, pct, gramPct, vocPct || 0, compPct || 0);
+}
+
+function showResult(nivel, correctas, pct, gramPct, vocPct, compPct) {
+  document.getElementById('result-badge').textContent = nivel;
+  document.getElementById('score-correct').textContent = correctas;
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('score-total').textContent = state.preguntas.length;
+
+  document.getElementById('result-screen').classList.add('visible');
+
+  // Animacion barras
+  setTimeout(() => {
+    animBar('bar-gram', 'pct-gram', gramPct);
+    animBar('bar-voc',  'pct-voc',  vocPct);
+    animBar('bar-comp', 'pct-comp', compPct);
+  }, 150);
+}
+
+function animBar(barId, pctId, val) {
+  document.getElementById(barId).style.width  = val + '%';
+  document.getElementById(pctId).textContent  = val + '%';
+}
+
+function goToDashboard() {
+  window.location.href = '03-dashboard.html';
+}
+
+init();
+</script>
+</body>
+</html>
